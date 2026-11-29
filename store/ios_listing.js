@@ -40,7 +40,7 @@ On both: tap Continue and allow photo access. Tap No → for other random photos
 PHOTOS AND SAFETY
 Only photos a player confirms with Yes leave the phone, and only to the players of that one game. Each photo is deleted from our server right after its round.
 Report: tap the flag on a photo. The others stop seeing it at once, and Delete photo deletes it for everyone (after ${TIMING.flagMs / 1000} seconds it is deleted anyway).
-Remove: the host taps a player to remove them. They cannot rejoin that game.
+Remove and Block: the host taps a player. Remove takes them out (they can join again with the code), Block takes them out for good (they cannot join that game again).
 Offensive nicknames are replaced. Everyone accepts the terms (16+) before playing.
 Questions and reports: whoshotit.info@gmail.com`;
 

@@ -24,7 +24,8 @@ browser), and internet. The computer must stay awake while they play.
    join wherever it is.
 3. After a few seconds they appear in the lobby, one after the other. Once the last one is
    in, they wait **half a minute** before they get ready, so there is time to show the
-   lobby, for example to remove one (tap the name, then **Remove**).
+   lobby, for example to remove one (tap the name, then **Remove**, or **Block** so it cannot
+   come back).
 4. Choose your photos (**Continue**), and say **Yes** after the test players are ready:
    the test players never take the Yes that would start the game, so yours then says
    **START**, and in the first game it asks **Is everyone here?**: tap **Yes, start**. (If you
@@ -58,7 +59,7 @@ including reporting a photo and removing a player. What worked:
    the home screen.
 3. Accept the terms, enter a name, **Create game**, keep **Classic**, **Start game**.
 4. Start the test players with the code (above). Keep recording; waiting time can be cut.
-5. Remove one of them (tap the name, **Remove**).
+5. Block one of them (tap the name, **Block**): App Review looks for a way to block players.
 6. **Continue**, allow access to all photos, tap **No →** once. Only your own photos show up
    and only Apple sees the video: tap **No →** until harmless ones come. Once the test
    players are ready, tap **Yes** (it says **START**); the app asks **Is everyone here?**,

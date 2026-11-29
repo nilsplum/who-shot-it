@@ -678,7 +678,7 @@ describe('leaving and connections', () => {
   });
 });
 
-describe('reports and removed players', () => {
+describe('reports, removed and blocked players', () => {
   test('a reported photo is deleted at once: mid-guess the game moves on, in the reveal it just goes', () => {
     const d = loadAll(started());
     const photo = d.room.game.plan[0].photo;

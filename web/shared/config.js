@@ -149,7 +149,7 @@ export const SERVER = {
  * (pinned by a test). `minAge` is also the age set in both stores.
  */
 export const LEGAL = {
-  version: '2026-11-25',
+  version: '2026-11-30',
   minAge: 16,
 };
 

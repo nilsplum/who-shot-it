@@ -7,13 +7,19 @@ section 6 says how far it is.
 ## Operator handoff
 
 **Done**
-- Nothing yet.
+- Commits 1 to 4 on the branch (merged into `main` with this note): Remove and Block in one
+  sheet, the removed player told what it means, the phone's keys of its last 20 games, the
+  legal page (dated 30 November 2026), the review notes, README and the guides. Every test
+  green, both sheets checked on a 360 px phone. Nothing deployed or uploaded.
 
 **To do by hand**
-- Nothing for the change itself. Releasing it (on your go): raise the version to 1.0.12,
+- Releasing it (on your go): raise the version to 1.0.12,
   `./scripts/deploy.sh staging --min 1.0.12 --newest ios=1.0.12`, then
   `./scripts/release-apps.sh staging ios`. The minimum keeps 1.0.11 apps out of staging: they
   send the old removal message, which the new server no longer knows.
+- Before the next App Review submission: record the screen recording again so it shows
+  **Block** (docs/guides/demo-players.md, step 5), then update the recording's sentence in
+  the review notes (`store/ios_listing.js`, "removing a player").
 
 ## 1. What the operator asked for (verbatim)
 
@@ -146,7 +152,7 @@ Status: done (29 November 2026; its decisions in section 7).
 `web/shared/config.js` (`LEGAL.version`), `store/ios_listing.js` (Remove and Block in the
 review notes), README, `docs/guides/demo-players.md` (the App Review recording shows Block).
 
-Status: planned.
+Status: done (30 November 2026; its decisions in section 7).
 
 ## 7. Decision log
 
@@ -167,6 +173,14 @@ Status: planned.
   kept in the order games were last used, so a game played again moves to the front, and the
   key is pure (`rememberKey`) so it is unit-tested. Screenshots of both sheets (the host's,
   and a guest's for an offline player) were checked on a 360 px phone.
+- **Commit 4:** the privacy policy names what the phone keeps and why ("a random key for
+  each of your recent games, so you come back to a game as the same player and a host's block
+  holds") under the existing § 25(2) No. 2 TDDDG line, and "Removed players" became "Blocked
+  players" (only a block keeps a key on the server). How a block could be avoided
+  (reinstalling) is not processing, so the policy does not describe it. The number 20 stays out
+  of the legal text ("recent games"), so it is restated nowhere. The review notes' sentence on
+  the attached recording still says "removing a player": it describes the recording as it is
+  until it is made again (handoff).
 - **20 recent games:** enough for a group that plays across days and other groups in
   between; small (a code and a random key each); bounded, so the phone never collects keys
   without end. Not a time limit: a blocked player could otherwise wait it out while the group

@@ -4,7 +4,7 @@
  * (the one `vitest.config.js` gives the Worker), uploads, what
  * the room stores and sends (only real changes, only to phones that see them), the start
  * (the last Yes confirmed on its phone), the game flow driven by the alarm, photo access
- * rules, flags, reports and removed players, and deleting everything at the end.
+ * rules, flags, reports, removed and blocked players, and deleting everything at the end.
  */
 import { env, exports } from 'cloudflare:workers';
 import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
