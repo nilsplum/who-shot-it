@@ -128,7 +128,7 @@ Status: done (27 November 2026).
 `src/room.js` (the message, the final close in `broadcast`, a blocked hello), tests (rules,
 the room, the view).
 
-Status: planned.
+Status: done (29 November 2026; its decisions in section 7).
 
 ### Commit 3: app: the two choices, what the removed player sees, keys of recent games
 
@@ -157,6 +157,10 @@ Status: planned.
   when the host sent it; keeping its name with a new meaning would turn an old app's block into
   a plain remove without anyone noticing. With the new name an old app's removal is simply not
   known, and the minimum version keeps old apps out.
+- **Commit 2:** the room tells a player taken out by comparing with the room before the
+  change (`broadcast(previous)`): their key is on the list now (`CLOSE.blocked`) or not
+  (`CLOSE.removed`). Leaving detaches its socket first, so a socket whose player is gone can
+  only mean a removal. A non-host's `block` is ignored, so a guest can never block.
 - **20 recent games:** enough for a group that plays across days and other groups in
   between; small (a code and a random key each); bounded, so the phone never collects keys
   without end. Not a time limit: a blocked player could otherwise wait it out while the group

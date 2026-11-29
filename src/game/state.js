@@ -13,8 +13,8 @@
  * - No two players in a room share an avatar (`freeAvatar`).
  * - Photo ids in the state are the only references to stored photo blobs: whatever the
  *   state no longer references, the Durable Object deletes (`referencedPhotoIds`).
- * - `banned` holds the keys of players the host removed, so they cannot rejoin this
- *   room; like every key it never leaves the server.
+ * - `banned` holds the keys of players the host blocked ("Block", `remove` in `rules.js`), so
+ *   they cannot join this room again; like every key it never leaves the server.
  * - `final` (the last game's standings) exists only while someone is on the end screen.
  *
  * Room shape:

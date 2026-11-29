@@ -56,7 +56,7 @@ const CLIENT_EVENTS = {
   again: () => ({}),
   flag: (m) => ({ round: m.round, on: m.on === true }),
   report: (m) => ({ round: m.round }),
-  kick: (m) => ({ target: m.target }),
+  remove: (m) => ({ target: m.target, block: m.block === true }),
   peek: (m) => ({ on: m.on === true }),
 };
 
@@ -120,7 +120,7 @@ export class Room extends DurableObject {
     } else {
       this.sql.exec('INSERT OR REPLACE INTO room (id, state) VALUES (1, ?)', JSON.stringify(room));
       this.sql.exec('DELETE FROM photos WHERE id NOT IN (SELECT value FROM json_each(?))', JSON.stringify(referencedPhotoIds(room)));
-      this.broadcast();
+      this.broadcast(previous);
     }
     this.schedule();
   }
@@ -149,15 +149,21 @@ export class Room extends DurableObject {
     });
   }
 
-  broadcast() {
+  /**
+   * Every phone gets its view (`sendView`). A socket whose player is no longer in the room was
+   * taken out ("Remove" or "Block": leaving detaches its socket first), so it is told at once
+   * with a final code and does not come back by itself: `CLOSE.blocked` when their key is now
+   * on the room's list (the room before the change still knows it), else `CLOSE.removed`, and
+   * the player may join again with the code. A loop over the room's few sockets.
+   */
+  broadcast(previous) {
     for (const ws of this.ctx.getWebSockets()) {
       const { playerId } = attachment(ws);
       if (!playerId) continue;
-      // A socket whose player is no longer in the room reconnects and says hello again
-      // (a removed player's hello is then answered with CLOSE.removed).
       if (!playerById(this.room, playerId)) {
+        const was = previous && playerById(previous, playerId);
         ws.serializeAttachment({ ...attachment(ws), playerId: null });
-        ws.close(CLOSE.stale, 'rejoin');
+        ws.close(was && this.room.banned.includes(was.key) ? CLOSE.blocked : CLOSE.removed, 'removed');
         continue;
       }
       this.sendView(ws, playerId);
@@ -322,7 +328,7 @@ export class Room extends DurableObject {
     this.dispatch({ type: 'join', key, name, avatar, ahead: ahead === true, uploading, asks: asks === true });
     const player = this.room && playerByKey(this.room, key);
     if (!player) {
-      if (this.room && this.room.banned.includes(key)) ws.close(CLOSE.removed, 'removed');
+      if (this.room && this.room.banned.includes(key)) ws.close(CLOSE.blocked, 'blocked');
       else ws.close(CLOSE.full, 'full');
       return;
     }

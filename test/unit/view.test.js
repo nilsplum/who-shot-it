@@ -17,9 +17,9 @@ function inShow() {
   return room;
 }
 
-test("no player key, not even the viewer's own or a removed player's, appears in a view", () => {
+test("no player key, not even the viewer's own or a blocked player's, appears in a view", () => {
   let room = inShow();
-  room = apply(room, { type: 'kick', playerId: idOf(room, 'Ann'), target: idOf(room, 'Cleo') }, T0 + TIMING.countdownMs, rng);
+  room = apply(room, { type: 'remove', playerId: idOf(room, 'Ann'), target: idOf(room, 'Cleo'), block: true }, T0 + TIMING.countdownMs, rng);
   expect(room.banned).toHaveLength(1);
   const view = JSON.stringify(viewFor(room, idOf(room, 'Ann'), T0));
   for (const key of [...room.players.map((p) => p.key), ...room.banned]) expect(view).not.toContain(key);

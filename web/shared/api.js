@@ -43,9 +43,10 @@ export const STATUS = { update: 426 };
  * WebSocket close codes the room uses, so the app knows whether to reconnect:
  * stale (no ping for too long: reconnect), replaced (the same player connected again
  * elsewhere: stop and offer "Play here"), full, gone (no room with this code), left
- * (after Leave), removed (the host removed this player) and update (an app too old for this
- * server's version gate joining: "Update to play"; the apps up to `SILENT_VERSION` do not
- * know it and get full instead).
+ * (after Leave), removed (the host took this player out: they may join again with the code),
+ * blocked (the host blocked this player: also the answer to their hello from then on) and
+ * update (an app too old for this server's version gate joining: "Update to play"; the apps
+ * up to `SILENT_VERSION` do not know it and get full instead).
  *
  * Messages on the socket are JSON. App to room: `{ type: 'hello', key, name, avatar, ahead,
  * uploading, asks, version }` first (`ahead`: this app loads the game's photos ahead;
@@ -60,13 +61,15 @@ export const STATUS = { update: 426 };
  * that round's photo; sent once per round, at most for the round after the one on screen;
  * apps without `ahead` send the round whose photo is on screen), `answer {pick}`,
  * `next`, `again`, `flag {round, on}` (⚑ on the photo of that round, or Cancel),
- * `report {round}` (Delete on it; apps before the flag send no round), `kick {target}`,
+ * `report {round}` (Delete on it; apps before the flag send no round), `remove {target,
+ * block}` ("Remove", or with `block` "Block", the host's alone; anyone may remove a player
+ * who is offline),
  * `peek {on}` ("Show again" held or let go; renewed while held), `react {emoji}`, plus the
  * plain text `ping`. Room to app: `{ type: 'state', view }` (see `src/game/view.js`), after
  * a hello and whenever what that player sees changed, and `{ type: 'react', emoji, from }`. The room ignores what no current app sends any more
  * (`resolve`, the host's former "Reveal now").
  */
-export const CLOSE = { stale: 4000, replaced: 4001, full: 4003, gone: 4004, left: 4005, removed: 4006, update: 4007 };
+export const CLOSE = { stale: 4000, replaced: 4001, full: 4003, gone: 4004, left: 4005, blocked: 4006, update: 4007, removed: 4008 };
 
 /** `{ name, code, id }` for a known room route (id = photo id), else null. */
 export function matchRoomRoute(method, pathname) {

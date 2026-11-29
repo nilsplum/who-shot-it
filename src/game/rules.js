@@ -13,8 +13,8 @@
  * - After every event, `settle` runs all due timers and derived transitions until the room
  *   is stable, so no state can wait for a timer that already passed. Consequently
  *   `nextWake` never returns a time in the past for a room `apply` returned.
- * - Host-only events (settings, next, kick) are ignored from anyone else, with one
- *   exception: anyone may remove a player who is offline (`kick`, without the host's block).
+ * - Host-only events (settings, next, remove) are ignored from anyone else, with one
+ *   exception: anyone may remove a player who is offline (`remove`, never with a block).
  *   Nobody is removed for being offline by the room itself.
  * - "Play again" (`again`) is anyone's and idempotent: the first one on the end screen
  *   opens a new game under the same code (the lobby) and keeps the final standings
@@ -33,9 +33,9 @@
  *   round waits while the flagger decides; Delete (`report`) removes it for everyone at
  *   once, Cancel lets the round go on, and a flag that ends any other way (time, the
  *   flagger gone) deletes it. The app store and EU content rules ask for a report and a
- *   block mechanism; the host's "Remove" is the block, and a removed player's key cannot
- *   rejoin the room. `flag` and `report` name the round they mean, so a late tap never hits
- *   the next photo.
+ *   block mechanism; the host's "Block" is the block (`remove` with `block`): a blocked
+ *   player's key cannot join the room again. `flag` and `report` name the round they mean,
+ *   so a late tap never hits the next photo.
  * - Phases: lobby -> countdown -> (load -> show -> reveal -> board) per round -> end ->
  *   lobby ("Play again"). The reveal is always timed (longer while a streak's story is told,
  *   `timerMs`); the board (the leaderboard between
@@ -555,16 +555,18 @@ const HANDLERS = {
   },
 
   /**
-   * Removes a player and all their photos. The host may remove anyone, and for good (the
-   * block the stores ask for): their key stays out of this room. A player who is offline
-   * anyone may take off the table, so a phone that went away never holds the others up;
-   * that is tidying up, not a block, so they may join again with the code.
+   * "Remove" or "Block": takes a player and all their photos out of the game. The host may
+   * take anyone out, and with `block` for good (the block the stores ask for): their key stays
+   * out of this room (`banned`) for as long as it exists. A player who is offline anyone may
+   * take off the table, so a phone that went away never holds the others up; that is tidying
+   * up, never a block, so they may join again with the code.
    */
-  kick(room, { playerId, target }, now, rng) {
+  remove(room, { playerId, target, block }, now, rng) {
     const p = playerById(room, target);
     if (!p || target === playerId || !playerById(room, playerId)) return;
-    if (isHost(room, playerId)) room.banned.push(p.key);
-    else if (p.connected) return;
+    const host = isHost(room, playerId);
+    if (!host && p.connected) return;
+    if (host && block === true) room.banned.push(p.key);
     removePlayer(room, target, now, rng);
   },
 
@@ -681,7 +683,7 @@ function settle(room, now, rng) {
   // of the next game), so an offline host also hands over after a short grace while
   // someone else is here. In the lobby the host keeps the role until removed, so a short
   // trip to the phone's settings (photo access) never costs it. Nobody is removed for being
-  // offline: the others see who is (red) and anyone may take them off the table (`kick`).
+  // offline: the others see who is (red) and anyone may take them off the table (`remove`).
   const host = playerById(room, room.hostId);
   const firstConnected = connectedPlayers(room)[0] || null;
   if (!host) room.hostId = (firstConnected || room.players[0] || {}).id || null;

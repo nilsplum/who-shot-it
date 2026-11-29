@@ -438,8 +438,8 @@ describe('leaving and closing', () => {
   });
 });
 
-describe('reports and removed players', () => {
-  test('a reported photo is deleted from storage at once; a removed player cannot come back', async () => {
+describe('reports, removed and blocked players', () => {
+  test('a reported photo is deleted from storage at once; a blocked player is told at once and cannot come back', async () => {
     const code = await createRoom({ photos: 4 });
     const ann = await connect(code, 'Ann');
     const ben = await connect(code, 'Ben');
@@ -453,11 +453,23 @@ describe('reports and removed players', () => {
     expect(await countRows(code, 'photos')).toBe(1);
     expect((await call(load.round.photo)).status).toBe(404);
 
-    ann.send({ type: 'kick', target: load.me.id });
-    expect(await ben.closedWith()).toBe(CLOSE.stale);
+    ann.send({ type: 'remove', target: load.me.id, block: true });
+    expect(await ben.closedWith()).toBe(CLOSE.blocked);
     const back = await connect(code, 'Ben');
-    expect(await back.closedWith()).toBe(CLOSE.removed);
+    expect(await back.closedWith()).toBe(CLOSE.blocked);
     await ann.until((v) => v.players.length === 1);
+  });
+
+  test('a removed player is told at once, does not come back by itself, and may join again with the code', async () => {
+    const code = await createRoom();
+    const ann = await connect(code, 'Ann');
+    const ben = await connect(code, 'Ben');
+    const view = await ben.until((v) => v.players.length === 2);
+    ann.send({ type: 'remove', target: view.me.id });
+    expect(await ben.closedWith()).toBe(CLOSE.removed);
+    await ann.until((v) => v.players.length === 1);
+    const again = await connect(code, 'Ben');
+    await again.until((v) => v.me && v.players.length === 2);
   });
 });
 

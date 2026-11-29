@@ -452,7 +452,7 @@ describe('the start, and the photos ahead', () => {
     expect(d.room.game.plan.map((e) => e.photo)).toContain('b9');
     // Cleo (no photos) is removed: the deal still holds, the 3-2-1 runs on.
     const deadline = d.room.deadline;
-    d.wait(1000).by('Ann', 'kick', { target: idOf(d.room, 'Cleo') });
+    d.wait(1000).by('Ann', 'remove', { target: idOf(d.room, 'Cleo') });
     expect(d.room).toMatchObject({ phase: 'countdown', deadline });
     // Ben unreadies: back to the lobby, the deal and its photo links are gone.
     d.by('Ben', 'unready');
@@ -751,28 +751,36 @@ describe('reports and removed players', () => {
     expect(d.room).toMatchObject({ phase: 'board', game: { flag: null } });
   });
 
-  test('the host removes anyone for good; anyone removes a player who is offline, who may come back', () => {
-    const d = driver(roomWith(['Ann', 'Ben', 'Cleo', 'Dan'])).by('Ben', 'ready', { photos: ['b1'] });
+  test('the host removes anyone, who may come back, or blocks them for good; anyone removes a player who is offline, never for good', () => {
+    const d = driver(roomWith(['Ann', 'Ben', 'Cleo', 'Dan', 'Eve'])).by('Ben', 'ready', { photos: ['b1'] });
     // A player who is here only the host may remove, and never themselves.
-    d.by('Cleo', 'kick', { target: idOf(d.room, 'Ben') });
-    expect(d.room.players).toHaveLength(4);
-    d.by('Ann', 'kick', { target: idOf(d.room, 'Ann') });
-    expect(d.room.players).toHaveLength(4);
-    d.by('Ann', 'kick', { target: idOf(d.room, 'Ben') });
-    expect(d.room.players.map((p) => p.name)).toEqual(['Ann', 'Cleo', 'Dan']);
+    d.by('Cleo', 'remove', { target: idOf(d.room, 'Ben'), block: true });
+    expect(d.room.players).toHaveLength(5);
+    d.by('Ann', 'remove', { target: idOf(d.room, 'Ann') });
+    expect(d.room.players).toHaveLength(5);
+    // Remove: Ben and his photos go; his phone may join again (a new player, not ready).
+    d.by('Ann', 'remove', { target: idOf(d.room, 'Ben') });
+    expect(d.room.players.map((p) => p.name)).toEqual(['Ann', 'Cleo', 'Dan', 'Eve']);
+    expect(d.room.banned).toEqual([]);
     expect(referencedPhotoIds(d.room)).toEqual([]);
     d.do('join', { key: 'key-Ben-0000000000', name: 'Ben', avatar: '🐼' });
-    expect(d.room.players).toHaveLength(3);
-    // Dan goes offline with photos in: Cleo (not the host) removes him and his photos, and
-    // his phone joins again when it is back (a new player, not ready).
-    d.by('Dan', 'ready', { photos: ['d1'] }).by('Dan', 'disconnect').by('Cleo', 'kick', { target: idOf(d.room, 'Dan') });
-    expect(d.room.players.map((p) => p.name)).toEqual(['Ann', 'Cleo']);
+    expect(d.room.players.find((p) => p.name === 'Ben')).toMatchObject({ connected: true, ready: false });
+    // Block: Eve goes, and her key stays out of this room.
+    d.by('Ann', 'remove', { target: idOf(d.room, 'Eve'), block: true });
+    expect(d.room.banned).toEqual(['key-Eve-0000000000']);
+    d.do('join', { key: 'key-Eve-0000000000', name: 'Eve', avatar: '🦊' });
+    expect(d.room.players.map((p) => p.name)).not.toContain('Eve');
+    // Dan goes offline with photos in: Cleo (not the host) removes him and his photos, never
+    // for good, even when asked to, and his phone joins again when it is back.
+    d.by('Dan', 'ready', { photos: ['d1'] }).by('Dan', 'disconnect').by('Cleo', 'remove', { target: idOf(d.room, 'Dan'), block: true });
+    expect(d.room.players.map((p) => p.name)).toEqual(['Ann', 'Cleo', 'Ben']);
+    expect(d.room.banned).toEqual(['key-Eve-0000000000']);
     expect(referencedPhotoIds(d.room)).toEqual([]);
     d.do('join', { key: 'key-Dan-0000000000', name: 'Dan', avatar: '🐸' });
     expect(d.room.players.find((p) => p.name === 'Dan')).toMatchObject({ connected: true, ready: false });
     // A player who is no longer in the room removes nobody.
-    d.by('Dan', 'disconnect').do('kick', { playerId: 'gone', target: idOf(d.room, 'Dan') });
-    expect(d.room.players).toHaveLength(3);
+    d.by('Dan', 'disconnect').do('remove', { playerId: 'gone', target: idOf(d.room, 'Dan') });
+    expect(d.room.players).toHaveLength(4);
   });
 });
 
