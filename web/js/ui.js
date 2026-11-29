@@ -68,8 +68,8 @@ export const avatar = (player, size = 'md', { waiting = false, offline = false, 
 
 /**
  * Whether this phone may remove player `p` (a tap opens the "Remove?" sheet,
- * `views/sheets.js`): the host anyone else, everyone a player who is offline. The room
- * decides the same way (`kick` in src/game/rules.js).
+ * `views/sheets.js`): the host anyone else (and may block them), everyone a player who is
+ * offline. The room decides the same way (`remove` in src/game/rules.js).
  */
 export const canRemove = (view, p) => p.id !== view.me.id && (view.hostId === view.me.id || !p.connected);
 

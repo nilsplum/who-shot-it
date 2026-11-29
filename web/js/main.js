@@ -492,7 +492,8 @@ function onEnd(code) {
     session.conn = 'replaced';
     render();
   } else if (code === CLOSE.full) exitRoom('This game is full.');
-  else if (code === CLOSE.removed) exitRoom('The host removed you from this game.', { forget: true });
+  else if (code === CLOSE.removed) exitRoom('The host removed you. You can join again with the code.');
+  else if (code === CLOSE.blocked) exitRoom('The host removed you. You can’t join this game again.', { forget: true });
   else if (code === CLOSE.gone) exitRoom(session.view ? 'This game is over.' : 'No game with this code.', { forget: true });
   else if (code === CLOSE.update) {
     // Too old to join here: back on the start screen with the code still typed, so after the update it is one tap.
@@ -961,8 +962,14 @@ const ACTIONS = {
     session.target = id;
     openSheet('remove');
   },
+  /** "Remove": the player leaves the game and may join again with the code. */
   removenow: () => {
-    send({ type: 'kick', target: session.target });
+    send({ type: 'remove', target: session.target });
+    openSheet(null);
+  },
+  /** "Block" (the host's alone): the player leaves and can never join this game again. */
+  blocknow: () => {
+    send({ type: 'remove', target: session.target, block: true });
     openSheet(null);
   },
   here: () => {

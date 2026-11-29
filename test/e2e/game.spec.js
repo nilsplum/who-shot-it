@@ -1,7 +1,9 @@
 /**
  * Friends play a whole game on three phones (the real app UI, a fake photo library):
  * the terms, the "New game" step with a preset and the settings "?", joining by code, a
- * phone going offline (its red pill, removed by a guest), the host removing a player, the
+ * phone going offline (its red pill, removed by a guest, who cannot block), the host removing
+ * a player (told so, the code kept, back in with it) and then blocking them (told so, refused
+ * when trying again), the
  * photos dealt with "Play with these?" (ready at once on Yes), the bubble that teases the
  * one player the others still wait for (on their phones, not on hers, gone while two are
  * left), reload, the last player's Yes stamped START asking "Is everyone here?" on that
@@ -115,17 +117,28 @@ test('friends play a full game and start another one', async ({ browser }) => {
   await expect(away).toContainText('Offline, tap to remove');
   expect(await styleOf(guests[0], '[aria-label="Eve is offline: remove from game"]', 'borderTopColor')).toBe(themeColour('red'));
   await away.click();
-  await expect(guests[0].getByText('They can join again with the code.')).toBeVisible();
-  await guests[0].getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(guests[0].getByRole('button', { name: /^Remove/ })).toContainText('Can join again with the code');
+  await expect(guests[0].getByRole('button', { name: /^Block/ })).toHaveCount(0);
+  await guests[0].getByRole('button', { name: /^Remove/ }).click();
   await expect(chips).toHaveCount(4);
 
-  // The host removes Dan, who cannot come back.
+  // The host removes Dan: he is told so, his code stays typed, and he can join again with it.
+  // Then the host blocks him: he is told so, and the code no longer lets him in.
   const dan = guests.pop();
   await host.getByRole('button', { name: 'Dan: remove from game' }).click();
-  await host.getByRole('button', { name: 'Remove', exact: true }).click();
-  await expect(dan.getByText('The host removed you from this game.')).toBeVisible();
+  await expect(host.getByRole('button', { name: /^Block/ })).toContainText('Can never join this game again');
+  await host.getByRole('button', { name: /^Remove/ }).click();
+  await expect(dan.getByText('The host removed you. You can join again with the code.')).toBeVisible();
+  await expect(dan.locator('#code')).toHaveValue(code);
+  await expect(chips).toHaveCount(3);
+  await dan.getByRole('button', { name: 'Join', exact: true }).click();
+  await expect(chips).toHaveCount(4);
+  await host.getByRole('button', { name: 'Dan: remove from game' }).click();
+  await host.getByRole('button', { name: /^Block/ }).click();
+  await expect(dan.getByText('The host removed you. You can’t join this game again.')).toBeVisible();
+  await expect(dan.locator('#code')).toHaveValue('');
   await join(dan, code);
-  await expect(dan.getByText('The host removed you from this game.')).toBeVisible();
+  await expect(dan.getByText('The host removed you. You can’t join this game again.')).toBeVisible();
   await expect(chips).toHaveCount(3);
 
   // A reload lands back in the same game as the same player.
@@ -556,7 +569,7 @@ test('the room-wide "Is everyone here?" is only the fallback: the last one is re
   // Cleo is the last one, and the host removes her: everyone left said Yes without the
   // question on a last phone, so every phone asks.
   await host.getByRole('button', { name: 'Cleo: remove from game' }).click();
-  await host.getByRole('button', { name: 'Remove', exact: true }).click();
+  await host.getByRole('button', { name: /^Remove/ }).click();
   for (const page of [host, ben]) await expect(page.getByRole('heading', { name: 'Is everyone here?' })).toBeVisible();
   // Ben answers No: the group waits, with "Start now" on every phone while it can start the game.
   await ben.getByRole('button', { name: 'No, wait' }).click();

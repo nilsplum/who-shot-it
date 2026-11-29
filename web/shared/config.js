@@ -352,6 +352,13 @@ export const LIMITS = {
   photoMaxBytes: 1_500_000,
   /** Largest WebSocket message the room accepts from an app (all of them are tiny). */
   messageMaxBytes: 2048,
+  /**
+   * How many games a phone keeps its player key for (`web/js/store.js`): coming back to one
+   * of them makes the same player again, and the host's block of this phone holds there for as
+   * long as the game exists (only reinstalling the app gets around it). A code and a random
+   * key each; bounded, so a phone never collects keys without end.
+   */
+  keptGames: 20,
 };
 
 /**

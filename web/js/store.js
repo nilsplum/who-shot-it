@@ -8,14 +8,16 @@
  * Invariants:
  * - Local storage holds only what the game needs on this phone (privacy policy, "On
  *   your phone"): name, avatar, the settings for the next game, which version of the
- *   terms was accepted, the current game with its player key (so the app lands back in
- *   the game after it was closed), and the code of the last game (it fills the code field,
- *   so joining the same group again is one tap). Nothing else; storage that fails is ignored,
- *   everything still works while the app runs, it is just not remembered.
- * - The player key is this phone's secret identity in one game (`keyFor`): made with the
- *   crypto random source when the phone joins a game, kept for that game only (also
- *   after leaving it, so a removed player stays removed), replaced by the next game's.
- *   It is only ever sent in `hello` and the `Authorization` header.
+ *   terms was accepted, the current game (so the app lands back in it after it was closed),
+ *   the code of the last game (it fills the code field, so joining the same group again is
+ *   one tap), and the player keys of its recent games. Nothing else; storage that fails is
+ *   ignored, everything still works while the app runs, it is just not remembered.
+ * - A player key is this phone's secret identity in one game (`keyFor`): made with the
+ *   crypto random source when the phone first joins that game, and kept for its last
+ *   LIMITS.keptGames games, also after leaving one. So coming back to a game makes the same
+ *   player again, and the host's "Block" holds there for as long as the game exists, even
+ *   when the phone played other games meanwhile (only reinstalling the app gets around it).
+ *   A key is only ever sent to its own game: in `hello` and the `Authorization` header.
  */
 
 import { EMOJIS, LIMITS, isRoomCode, normalizeGate, normalizeSettings } from '../shared/config.js';
@@ -25,6 +27,9 @@ const KEY_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012345678
 
 const newKey = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => KEY_CHARS[b & 63]).join('');
 const isKey = (value) => typeof value === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(value);
+
+/** The saved keys of recent games (`[{ code, key }]`, most recent first), with anything malformed left out. */
+const savedKeys = (list) => (Array.isArray(list) ? list.filter((k) => k && isRoomCode(k.code) && isKey(k.key)).slice(0, LIMITS.keptGames) : []);
 
 function read() {
   try {
@@ -51,9 +56,8 @@ export const device = {
   room: isRoomCode(saved.room) ? saved.room : null,
   /** The code of the last game this phone was in (kept after leaving), or null. */
   lastRoom: isRoomCode(saved.lastRoom) ? saved.lastRoom : null,
-  /** The player key, and the game it belongs to. */
-  key: isKey(saved.key) && isRoomCode(saved.keyRoom) ? saved.key : null,
-  keyRoom: isKey(saved.key) && isRoomCode(saved.keyRoom) ? saved.keyRoom : null,
+  /** The player keys of this phone's recent games, most recent first: `[{ code, key }]` (`keyFor`). */
+  keys: savedKeys(saved.keys),
 };
 
 export function saveDevice() {
@@ -62,14 +66,27 @@ export function saveDevice() {
   } catch {}
 }
 
-/** The player key for game `code`: the one this phone already has there, else a new one. */
+/**
+ * The key for game `code` among `keys` (most recent first), and the list after this game was
+ * used: the key this phone has there already, moved to the front, or a new one (`make`) in
+ * front, the oldest dropping out beyond LIMITS.keptGames. Pure, so it is unit-tested; the list
+ * comes back unchanged when this game is at the front already.
+ */
+export function rememberKey(keys, code, make) {
+  const found = keys.find((k) => k.code === code);
+  if (found && keys[0] === found) return { key: found.key, keys };
+  const entry = found || { code, key: make() };
+  return { key: entry.key, keys: [entry, ...keys.filter((k) => k !== entry)].slice(0, LIMITS.keptGames) };
+}
+
+/** The player key for game `code`: the one this phone already has there, else a new one (`rememberKey`). */
 export function keyFor(code) {
-  if (device.keyRoom !== code || !device.key) {
-    device.key = newKey();
-    device.keyRoom = code;
+  const { key, keys } = rememberKey(device.keys, code, newKey);
+  if (keys !== device.keys) {
+    device.keys = keys;
     saveDevice();
   }
-  return device.key;
+  return key;
 }
 
 saveDevice();

@@ -138,7 +138,7 @@ Status: done (29 November 2026; its decisions in section 7).
 (the keys, e2e: Remove, Block, the guest's Remove, what each removed player sees, coming back
 after a Remove, refused after a Block).
 
-Status: planned.
+Status: done (29 November 2026; its decisions in section 7).
 
 ### Commit 4: texts: the legal page, the review notes, README, the guides
 
@@ -161,6 +161,12 @@ Status: planned.
   change (`broadcast(previous)`): their key is on the list now (`CLOSE.blocked`) or not
   (`CLOSE.removed`). Leaving detaches its socket first, so a socket whose player is gone can
   only mean a removal. A non-host's `block` is ignored, so a guest can never block.
+- **Commit 3:** the sheet shows the player's avatar on top (with the red offline ring when
+  they are offline), so the host sees at once whom it is about; Cancel is a quiet link under
+  the two choices, as "Not now" is in "Update to play". The phone's list (`device.keys`) is
+  kept in the order games were last used, so a game played again moves to the front, and the
+  key is pure (`rememberKey`) so it is unit-tested. Screenshots of both sheets (the host's,
+  and a guest's for an offline player) were checked on a 360 px phone.
 - **20 recent games:** enough for a group that plays across days and other groups in
   between; small (a code and a random key each); bounded, so the phone never collects keys
   without end. Not a time limit: a blocked player could otherwise wait it out while the group

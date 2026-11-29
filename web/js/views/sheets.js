@@ -3,7 +3,7 @@
  * quiet "⭐ Rate the game" link: the player's own choice, so a plain link to the store's
  * review page, never a prompt), avatar picker, invite (QR and share), and the confirmations for leaving, reporting a photo
  * (opened by ⚑: the others wait while it is open, and Delete counts down to the room's own
- * deletion, `flagLeft` from `main.js`), removing a player, "Is everyone here?" on the
+ * deletion, `flagLeft` from `main.js`), removing or blocking a player, "Is everyone here?" on the
  * last player's phone before their Yes starts a group's first game, and "Update to play"
  * when this app is too old for its server.
  *
@@ -25,7 +25,7 @@
 import { APP, SETTINGS, TIMING } from '../../shared/config.js';
 import { serverUrl } from '../api.js';
 import { qrSvg } from '../qr.js';
-import { canRemove, esc, steps } from '../ui.js';
+import { avatar, canRemove, esc, steps } from '../ui.js';
 import { legalLink } from './home.js';
 
 /** The settings on screen: the room's in a game, else this phone's for the next game. */
@@ -121,17 +121,30 @@ function reportBody({ flagLeft }) {
 }
 
 /**
- * "Remove?": the host's removal is for good, anyone else's (of a player who is offline) lets
- * them join again with the code (`kick` in src/game/rules.js). Once this phone may no longer
- * remove them (they came back online, `ui.canRemove`), the sheet closes by itself.
+ * A choice of the "Remove?" sheet: its word, and under it what it means for the player in
+ * plain words, like "Delete photo" with its countdown.
+ */
+const choice = (act, look, label, line, lineLook) =>
+  `<button class="btn ${look}" data-act="${act}">${label}<small class="mt-0.5 block text-xs font-semibold ${lineLook}">${line}</small></button>`;
+
+/**
+ * "Remove Ben?": the player and their photos leave the game, in one of two ways, each saying
+ * what it means: Remove (they can join again with the code) and, for the host alone, the red
+ * Block below it (never again in this game, which lasts as long as its code: `remove` with
+ * `block` in src/game/rules.js). Everyone else may remove only a player who is offline, so
+ * their sheet has Remove alone. The words speak of "this game" and "the code", which every
+ * player knows. Once this phone may no longer remove them (they came back online,
+ * `ui.canRemove`), the sheet closes by itself.
  */
 function removeBody({ view, session }) {
   const p = view.players.find((x) => x.id === session.target);
   if (!p || !canRemove(view, p)) return '';
-  const after = view.hostId === view.me.id ? 'They can’t join it again.' : 'They can join again with the code.';
-  return `${title(`Remove ${esc(p.name)}?`)}
-    ${text(`${esc(p.name)} and their photos leave this game. ${after}`)}
-    ${buttons('<button class="btn bg-red text-white" data-act="removenow">Remove</button>', '<button class="btn" data-act="close">Cancel</button>')}`;
+  const block = view.hostId === view.me.id ? choice('blocknow', 'bg-red text-white', 'Block', 'Can never join this game again', 'text-white/75') : '';
+  return `<div class="mb-2 flex justify-center">${avatar(p, 'xl', { offline: !p.connected })}</div>
+    ${title(`Remove ${esc(p.name)}?`)}
+    ${text(`${esc(p.name)}’s photos leave the game too.`)}
+    ${buttons(choice('removenow', '', 'Remove', 'Can join again with the code', 'text-muted'), block)}
+    <button class="link" data-act="close">Cancel</button>`;
 }
 
 /**
