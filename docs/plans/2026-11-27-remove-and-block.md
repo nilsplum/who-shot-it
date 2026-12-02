@@ -11,12 +11,16 @@ section 6 says how far it is.
   sheet, the removed player told what it means, the phone's keys of its last 20 games, the
   legal page (dated 30 November 2026), the review notes, README and the guides. Every test
   green, both sheets checked on a 360 px phone. Nothing deployed or uploaded.
+- Version 1.0.12 (its release commit): What's New names Remove and Block, and the small
+  ✨ Update that 1.0.11 brought.
 
 **To do by hand**
-- Releasing it (on your go): raise the version to 1.0.12,
-  `./scripts/deploy.sh staging --min 1.0.12 --newest ios=1.0.12`, then
-  `./scripts/release-apps.sh staging ios`. The minimum keeps 1.0.11 apps out of staging: they
-  send the old removal message, which the new server no longer knows.
+- Releasing it (on your go): `./scripts/release-apps.sh staging ios` (1.0.12 to TestFlight),
+  then, once TestFlight has it, `./scripts/deploy.sh staging --min 1.0.12 --newest ios=1.0.12`.
+  The minimum keeps 1.0.11 apps out of staging: they send the old removal message, which the
+  new server no longer knows. The app goes first because an app is never asked to update
+  before the newer version can be installed (`scripts/helpers/gate.mjs`); until the deploy,
+  1.0.12 plays on the old staging server, where only Remove and Block do nothing.
 - Before the next App Review submission: record the screen recording again so it shows
   **Block** (docs/guides/demo-players.md, step 5), then update the recording's sentence in
   the review notes (`store/ios_listing.js`, "removing a player").
@@ -185,3 +189,9 @@ Status: done (30 November 2026; its decisions in section 7).
   between; small (a code and a random key each); bounded, so the phone never collects keys
   without end. Not a time limit: a blocked player could otherwise wait it out while the group
   keeps the game alive.
+- **Note, 2 December 2026 (before the release):** a check of the repo's structure found the
+  player key's shape written twice (the room's and the phone's check), which matters more now
+  that the phone drops a saved key failing its copy: it is one `isPlayerKey` in
+  `web/shared/config.js`, and the phone makes keys with the one crypto source and id maker
+  (`web/shared/random.js`). The button that opens this sheet is built once (`ui.removable`).
+  The App Review recording in docs/apps.md shows Block, as the guide already did.
