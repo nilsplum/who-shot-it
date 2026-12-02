@@ -16,7 +16,7 @@
  */
 import { wait } from '/kit/screen.js';
 
-/** The three tiers of lines (the plan, section 3.3), one of each; `{name}` is the last player's name. */
+/** Three lines, from gentle to bold (the app's own are `NUDGE_LINES` in web/js/nudge.js); `{name}` is the last player's name. */
 export const LINES = ['It’s always {name}…', 'What is {name} hiding? 👀', '{name}, the whole table is staring at you.'];
 
 /** How long a line stays before the next one pops in, when they come one after another (the app: 8 s; shorter here, to see it). */

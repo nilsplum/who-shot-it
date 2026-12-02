@@ -146,9 +146,9 @@ check_app_store_key() {
   [ -f secrets/app-store-connect.p8 ] && [ -f secrets/app-store-connect.json ] || fail "The App Store Connect API key is missing (secrets/app-store-connect.p8 and .json)." "Create it as described in docs/apps.md (Keys in secrets/), or build without uploading: --no-upload"
 }
 
-# Uploads to Google Play sign in with a service account key (docs/apps.md, Google Play).
+# Uploads to Google Play sign in with a service account key (docs/guides/android.md, 5. Automatic uploads).
 check_play_upload_key() {
-  [ -f secrets/google-play.json ] || fail "The Google Play upload key is missing (secrets/google-play.json)." "Create it once as described in docs/apps.md (Google Play), or build only: ./scripts/release-apps.sh <staging|production> android --no-upload"
+  [ -f secrets/google-play.json ] || fail "The Google Play upload key is missing (secrets/google-play.json)." "Create it once as described in docs/guides/android.md (5. Automatic uploads), or build only: ./scripts/release-apps.sh <staging|production> android --no-upload"
 }
 
 # A draft is a folder of drafts/ with a draft.js (drafts/README.md); `dev.sh drafts` needs one to show.

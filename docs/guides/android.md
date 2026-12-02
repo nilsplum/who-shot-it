@@ -22,9 +22,9 @@ UG (haftungsbeschränkt) has arrived:
 
 1. play.google.com/console, sign in with the Google account that should own the app, Create
    developer account, choose the type, pay the 25 USD.
-2. Enter the organization's details exactly as in the D-U-N-S record and the imprint:
-   HiveDone UG (haftungsbeschränkt), Zum Isetal 1, 38518 Gifhorn, Germany. Contact email
-   for players: whoshotit.info@gmail.com. Phone: +49 177 2438912.
+2. Enter the organization's details exactly as in the D-U-N-S record and the imprint
+   (`web/legal.html`, Imprint: the company, its address, the contact email for players and
+   the phone number).
 3. Verify identity and phone as Google asks (it can take a few days).
 4. EU trader status (Digital Services Act): Settings, Developer account, declare that you
    are a trader; the contact details above are then shown on the store page in the EU.
@@ -38,7 +38,7 @@ All apps, Create app: name `Who Shot It? Photo Party Game`, default language Eng
 
 | Form | Answer |
 |---|---|
-| Privacy policy | `https://who-shot-it.nils-plum.workers.dev/legal#privacy` |
+| Privacy policy | The production server's address (`ENVIRONMENTS.production.origin` in `web/shared/config.js`) with `/legal#privacy` |
 | App access | All functionality is available without special access (no login). |
 | Ads | No ads. |
 | Content rating | Fill in the questionnaire (category: game). Users share content with each other: yes (photos, only with the players in a private game). No violence, no gambling, no purchases. |

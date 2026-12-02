@@ -67,7 +67,8 @@ export const STATUS = { update: 426 };
  * `peek {on}` ("Show again" held or let go; renewed while held), `react {emoji}`, plus the
  * plain text `ping`. Room to app: `{ type: 'state', view }` (see `src/game/view.js`), after
  * a hello and whenever what that player sees changed, and `{ type: 'react', emoji, from }`. The room ignores what no current app sends any more
- * (`resolve`, the host's former "Reveal now").
+ * (`resolve`, the host's former "Reveal now"; `kick`, the removal before Remove and Block,
+ * from apps up to 1.0.11, which the version gate keeps out).
  */
 export const CLOSE = { stale: 4000, replaced: 4001, full: 4003, gone: 4004, left: 4005, blocked: 4006, update: 4007, removed: 4008 };
 

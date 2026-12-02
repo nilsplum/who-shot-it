@@ -114,7 +114,8 @@ the team is set in the project (`DEVELOPMENT_TEAM`, AG58VXA9TW).
 - `android-upload.jks` and `android-upload.properties`: the Android upload key, created by
   the first Android build. With Play App Signing (the default) Google signs what players
   install, and a lost upload key can be replaced through Google support.
-- `google-play.json`: the key of the service account that uploads to Google Play.
+- `google-play.json`: the key of the service account that uploads to Google Play (made as
+  in [guides/android.md](guides/android.md), 5. Automatic uploads).
 - `app-store-connect.p8` and `app-store-connect.json` (`{ "keyId", "issuerId" }`): the App
   Store Connect team API key (Users and Access, Integrations, App Store Connect API, Team
   Keys, access Admin; the `.p8` can be downloaded only once). It signs and uploads the
@@ -140,7 +141,7 @@ ios --submit` does the rest.
 **App Review asks new apps for a screen recording** ("Guideline 2.1, Information Needed"):
 made on an iPhone with the staging build from TestFlight (it looks exactly like the store
 app), from launching the app through a whole game,
-including reporting a photo and removing a player; one phone and the test players are
+including reporting a photo and blocking a player; one phone and the test players are
 enough ([guides/demo-players.md](guides/demo-players.md), step by step). The answers to
 its other questions are the review notes in `store/ios_listing.js`. The video is
 `store/ios_review-video.mp4` (git-ignored); `./scripts/release-apps.sh production ios

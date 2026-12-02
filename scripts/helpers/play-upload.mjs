@@ -69,6 +69,6 @@ try {
   console.log(`✓ Google Play: version ${version} (code ${uploaded.versionCode}) released on the ${track} track; Google reviews it, then it goes live.`);
 } catch (error) {
   console.error(`✗ ${error.message}`);
-  console.error('  Fix: see docs/apps.md (Google Play). The very first release must be made by hand in the Play Console.');
+  console.error('  Fix: see docs/guides/android.md (4. The first release, 5. Automatic uploads). The very first release must be made by hand in the Play Console.');
   process.exit(1);
 }

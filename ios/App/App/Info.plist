@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The iPhone app's settings for iOS, the twin of android/app/src/main/AndroidManifest.xml:
+  one scene (SceneDelegate.swift, which shows the game from web/), portrait only, invite links
+  whoshotit://join/<CODE> (APP.scheme in web/shared/config.js), the name on the home screen
+  (APP.name), and the text iOS shows when the app asks for the photos. That text is a promise
+  players read, so it says what the privacy policy says (web/legal.html). iOS's own "limited
+  access" prompt is off: the app's plugin asks for the photos itself (PhonePlugin.swift). The
+  name and the scheme restate the config and are pinned by test/unit/config.test.js.
+-->
 <plist version="1.0">
 <dict>
   <key>CAPACITOR_DEBUG</key>

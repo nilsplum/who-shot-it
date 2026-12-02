@@ -1,3 +1,9 @@
+// The iPhone app's one window (Info.plist declares this scene): Capacitor's web view showing
+// the game from web/, through the app's own view controller, which registers the app's
+// plugin before Capacitor starts (MainViewController in PhonePlugin.swift; the Android twin
+// is MainActivity.java). Invite links whoshotit://join/<CODE> are handed on to Capacitor
+// unchanged (SceneDelegateProxy), which passes them to the game (`appUrlOpen` in web/js/phone.js).
+
 import UIKit
 import Capacitor
 

@@ -1,6 +1,6 @@
 /**
  * The bubble animations: three ways for the lobby to tease the one player the group still
- * waits for (docs/plans/2026-11-25-lobby-and-start.md, section 3.3), each with one big
+ * waits for (the chosen one is in the app: `web/js/nudge.js` and the lobby), each with one big
  * bubble carrying the line and smaller bubbles carrying the player's name. The text is
  * white (or barely tinted, like the colours on a bubble's skin), opaque, very fat and
  * bulging as if printed on a ball; the bubbles and how they move differ:
