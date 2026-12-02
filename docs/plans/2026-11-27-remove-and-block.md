@@ -10,17 +10,15 @@ section 6 says how far it is.
 - Commits 1 to 4 on the branch (merged into `main` with this note): Remove and Block in one
   sheet, the removed player told what it means, the phone's keys of its last 20 games, the
   legal page (dated 30 November 2026), the review notes, README and the guides. Every test
-  green, both sheets checked on a 360 px phone. Nothing deployed or uploaded.
-- Version 1.0.12 (its release commit): What's New names Remove and Block, and the small
-  ✨ Update that 1.0.11 brought.
+  green, both sheets checked on a 360 px phone.
+- Released on 2 December 2026: version 1.0.12 (build 100120) is in TestFlight, the Team
+  group at once, the public link (Friends) after Apple's beta check; then staging was deployed
+  (Cloudflare f03ef3f4) and serves the gate "1.0.12 and newer may play, newest iPhone
+  1.0.12": 1.0.11 apps send the old removal message, which the new server no longer knows.
+  The app went first, because an app is never asked to update before the newer version can
+  be installed (`scripts/helpers/gate.mjs`). Production is untouched (1.0.5's server).
 
 **To do by hand**
-- Releasing it (on your go): `./scripts/release-apps.sh staging ios` (1.0.12 to TestFlight),
-  then, once TestFlight has it, `./scripts/deploy.sh staging --min 1.0.12 --newest ios=1.0.12`.
-  The minimum keeps 1.0.11 apps out of staging: they send the old removal message, which the
-  new server no longer knows. The app goes first because an app is never asked to update
-  before the newer version can be installed (`scripts/helpers/gate.mjs`); until the deploy,
-  1.0.12 plays on the old staging server, where only Remove and Block do nothing.
 - Before the next App Review submission: record the screen recording again so it shows
   **Block** (docs/guides/demo-players.md, step 5), then update the recording's sentence in
   the review notes (`store/ios_listing.js`, "removing a player").
@@ -195,3 +193,11 @@ Status: done (30 November 2026; its decisions in section 7).
   `web/shared/config.js`, and the phone makes keys with the one crypto source and id maker
   (`web/shared/random.js`). The button that opens this sheet is built once (`ui.removable`).
   The App Review recording in docs/apps.md shows Block, as the guide already did.
+- **Note, 2 December 2026 (the release):** the first TestFlight step stopped at Apple's 409:
+  What's New had "✨ Update", and App Store Connect refuses emoji. The listing check now finds
+  emoji (so the tests fail first), `testflight` runs that check before it changes anything,
+  and a staging release that stopped after its upload is finished by running it again (the
+  uploaded build goes into TestFlight's groups as it is). The phone-speed test failed twice
+  on a single "No" over its limit while another session's tests loaded this Mac (load
+  average up to 86); the same code passed at a normal load, and the deploy ran only after a
+  green run.
