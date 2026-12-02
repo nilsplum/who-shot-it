@@ -23,8 +23,9 @@
 
 import { API, STATUS, matchRoomRoute } from '../web/shared/api.js';
 import { SERVER, isRoomCode, mayPlay } from '../web/shared/config.js';
+import { cryptoRandom } from '../web/shared/random.js';
 import { makeCode } from './game/state.js';
-import { appOrigin, cryptoRandom, fail, gateOf, isAllowedOrigin, json, preflight, withCors } from './http.js';
+import { appOrigin, fail, gateOf, isAllowedOrigin, json, preflight, withCors } from './http.js';
 
 export { Room } from './room.js';
 

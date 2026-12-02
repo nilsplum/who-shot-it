@@ -1,20 +1,33 @@
 /**
- * The one shuffle and the one id maker of the codebase, for the server and the app alike.
+ * The one shuffle, the one id maker and the one crypto random source of the codebase, for
+ * the server and the app alike.
  *
  * Mechanisms: the game logic deals with `shuffle` (the round plan in `src/game/plan.js`, the
  * answer cards in `src/game/rules.js`) and names players and stored photos with `makeId`
- * (`src/game/rules.js`, `src/room.js`), always with the room's crypto-backed random source
- * passed in as `rng`, so a game's order and its photo links cannot be guessed. The app
- * shuffles the avatar picker and names its uploads with them (`web/js/main.js`), where
- * `Math.random` is enough: nothing depends on guessing those. Where every phone must make the
- * same random choice without talking to the others (the lobby's bubble, `web/js/nudge.js`),
- * `seeded` gives them the same numbers from the same text.
+ * (`src/game/rules.js`, `src/room.js`), always with `cryptoRandom` passed in as `rng` (by
+ * the room, `src/room.js`, and for room codes by the Worker, `src/worker.js`), so a game's
+ * order, its photo links and its code cannot be guessed. The app makes each game's player
+ * key the same way (`makeId(cryptoRandom, …)` in `web/js/store.js`; the key's shape is
+ * `isPlayerKey` in `web/shared/config.js`). The app shuffles the avatar picker and names its
+ * uploads with them (`web/js/main.js`), where `Math.random` is enough: nothing depends on
+ * guessing those. Where every phone must make the same random choice without talking to the
+ * others (the lobby's bubble, `web/js/nudge.js`), `seeded` gives them the same numbers from
+ * the same text.
  *
- * Invariant: pure; nothing here changes what it gets, and the randomness always comes in as
- * an argument, so the unit tests can replay a deal with a seeded source.
+ * Invariants:
+ * - Pure apart from `cryptoRandom`, the source itself: nothing here changes what it gets, and
+ *   the randomness always comes in as an argument, so the unit tests can replay a deal with a
+ *   seeded source.
+ * - `cryptoRandom` is the only randomness the server uses and the only one behind anything
+ *   that must not be guessed (codes, ids, photo links, player keys).
  */
 
 const ID_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+/** Numbers from 0 to 1 (like `Math.random`) from the platform's crypto random source (Workers and the phones' web views alike). */
+export function cryptoRandom() {
+  return crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+}
 
 /** A random id of lower case letters and digits (what the server's routes accept, `web/shared/api.js`). */
 export function makeId(rng, length = 12) {

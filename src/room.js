@@ -36,12 +36,12 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { CLOSE, matchRoomRoute } from '../web/shared/api.js';
-import { LIMITS, REACTIONS, TIMING, isVersion, mayPlay } from '../web/shared/config.js';
-import { makeId } from '../web/shared/random.js';
+import { LIMITS, REACTIONS, TIMING, isPlayerKey, isVersion, mayPlay } from '../web/shared/config.js';
+import { cryptoRandom, makeId } from '../web/shared/random.js';
 import { apply, nextWake } from './game/rules.js';
 import { cleanName, isServablePhoto, newRoom, playerById, playerByKey, referencedPhotoIds } from './game/state.js';
 import { CLOCK_FIELDS, viewFor } from './game/view.js';
-import { bearerKey, cryptoRandom, fail, gateOf, isJpeg, isPlayerKey, json, tooLarge } from './http.js';
+import { bearerKey, fail, gateOf, isJpeg, json, tooLarge } from './http.js';
 
 /** App messages that become events, each with exactly the fields the rules read. */
 const CLIENT_EVENTS = {

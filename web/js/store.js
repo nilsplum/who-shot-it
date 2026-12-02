@@ -20,16 +20,16 @@
  *   A key is only ever sent to its own game: in `hello` and the `Authorization` header.
  */
 
-import { EMOJIS, LIMITS, isRoomCode, normalizeGate, normalizeSettings } from '../shared/config.js';
+import { EMOJIS, LIMITS, isPlayerKey, isRoomCode, normalizeGate, normalizeSettings } from '../shared/config.js';
+import { cryptoRandom, makeId } from '../shared/random.js';
 
 const STORAGE_KEY = 'whoshotit';
-const KEY_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
-const newKey = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => KEY_CHARS[b & 63]).join('');
-const isKey = (value) => typeof value === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(value);
+/** A new player key: 32 letters and digits from the crypto source (about 165 bits, never guessed); the room accepts it (`isPlayerKey`, unit-tested). */
+export const newKey = () => makeId(cryptoRandom, 32);
 
 /** The saved keys of recent games (`[{ code, key }]`, most recent first), with anything malformed left out. */
-const savedKeys = (list) => (Array.isArray(list) ? list.filter((k) => k && isRoomCode(k.code) && isKey(k.key)).slice(0, LIMITS.keptGames) : []);
+const savedKeys = (list) => (Array.isArray(list) ? list.filter((k) => k && isRoomCode(k.code) && isPlayerKey(k.key)).slice(0, LIMITS.keptGames) : []);
 
 function read() {
   try {

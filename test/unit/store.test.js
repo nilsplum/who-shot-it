@@ -1,11 +1,24 @@
 /**
- * The phone's memory of its player keys (web/js/store.js, `rememberKey`): one secret key per
- * game, the same one whenever the phone comes back to that game, kept for its last
- * LIMITS.keptGames games, so the host's "Block" holds even after the phone played other games.
+ * The phone's player keys (web/js/store.js): a new key is one the room accepts (`isPlayerKey`,
+ * the shape both sides share), and `rememberKey` keeps one secret key per game, the same one
+ * whenever the phone comes back to that game, for its last LIMITS.keptGames games, so the
+ * host's "Block" holds even after the phone played other games.
  */
 import { expect, test } from 'vitest';
-import { LIMITS } from '../../web/shared/config.js';
-import { rememberKey } from '../../web/js/store.js';
+import { LIMITS, isPlayerKey } from '../../web/shared/config.js';
+import { newKey, rememberKey } from '../../web/js/store.js';
+
+test('a key the phone makes is one the room accepts, and a new one every time', () => {
+  const keys = Array.from({ length: 20 }, newKey);
+  expect(keys.every(isPlayerKey)).toBe(true);
+  expect(new Set(keys).size).toBe(keys.length);
+  // Keys that older apps made (both cases, digits, - and _) still count; anything else does not.
+  expect(isPlayerKey('Ab0-_Ab0-_Ab0-_Ab0-_Ab0-')).toBe(true);
+  expect(isPlayerKey('short')).toBe(false);
+  expect(isPlayerKey('x'.repeat(65))).toBe(false);
+  expect(isPlayerKey('has space in it, too long')).toBe(false);
+  expect(isPlayerKey(undefined)).toBe(false);
+});
 
 test('a game keeps its key, also after other games, until more than the kept number of games came after it', () => {
   let made = 0;

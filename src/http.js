@@ -1,14 +1,12 @@
 /**
  * Small HTTP helpers shared by the Worker and the room's Durable Object: JSON responses,
- * the player key from the request, JPEG checks, which web origins may call the API, the
- * server's random source, and the version gate this deployment was given.
+ * the player key from the request, JPEG checks, which web origins may call the API, and the
+ * version gate this deployment was given.
  *
  * Invariants:
  * - API responses are never cached (`no-store`); photos set their own caching.
  * - Errors answer with a short machine code (`{ error: 'not_found' }`) and never echo
  *   request content back.
- * - `cryptoRandom` is the only randomness the server uses, so ids and room codes are
- *   unguessable; the pure game logic receives it as its `rng`.
  * - Web pages may call the API only from the store apps (`SERVER.appOrigins`, the only
  *   origins that get CORS headers) or from the server's own origin (local development
  *   and the end-to-end tests). Any other web page is refused, room sockets included
@@ -17,7 +15,7 @@
  *   page) pass: they could claim any origin anyway, and they are not the risk here.
  */
 
-import { SERVER, normalizeGate } from '../web/shared/config.js';
+import { SERVER, isPlayerKey, normalizeGate } from '../web/shared/config.js';
 
 export function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -28,15 +26,10 @@ export function json(data, status = 200) {
 
 export const fail = (status, error) => json({ error }, status);
 
-/** The player key from `Authorization: Bearer <key>`, or null. */
+/** The player key from `Authorization: Bearer <key>` when it is well-formed (`isPlayerKey`), or null. */
 export function bearerKey(request) {
-  const m = (request.headers.get('Authorization') || '').match(/^Bearer ([A-Za-z0-9_-]+)$/);
-  return m ? m[1] : null;
-}
-
-/** Player keys are random strings the app makes once (see `web/js/store.js`). */
-export function isPlayerKey(value) {
-  return typeof value === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(value);
+  const m = (request.headers.get('Authorization') || '').match(/^Bearer (\S+)$/);
+  return m && isPlayerKey(m[1]) ? m[1] : null;
 }
 
 /** A JPEG starts with FF D8 FF; the apps re-encode every photo as JPEG before upload. */
@@ -48,10 +41,6 @@ export function isJpeg(bytes) {
 export function tooLarge(request, maxBytes) {
   const length = Number(request.headers.get('Content-Length'));
   return Number.isFinite(length) && length > maxBytes;
-}
-
-export function cryptoRandom() {
-  return crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 }
 
 /**

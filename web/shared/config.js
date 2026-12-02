@@ -494,6 +494,17 @@ export function isRoomCode(value) {
   return typeof value === 'string' && value.length === LIMITS.codeLength && [...value].every((c) => LIMITS.codeAlphabet.includes(c));
 }
 
+/**
+ * Whether `value` is a well-formed player key: a phone's secret identity in one game, made by
+ * the app (`keyFor` in `web/js/store.js`) and checked by the room on every hello and upload
+ * (`src/room.js`, `bearerKey` in `src/http.js`). The phone also drops a saved key that fails
+ * it, so both sides must agree on it. Wider than what the app makes now, so the keys older
+ * apps made (letters of both cases, digits, `-` and `_`) still count.
+ */
+export function isPlayerKey(value) {
+  return typeof value === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(value);
+}
+
 /** A complete, valid settings object: every unknown or invalid value becomes the default. */
 export function normalizeSettings(input) {
   const source = input && typeof input === 'object' ? input : {};
