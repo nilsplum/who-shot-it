@@ -47,7 +47,7 @@
  * green with a ✓, my wrong pick red with a ✗ (colour never carries the meaning alone).
  */
 
-import { LEAVE_BUTTON, SPINNER, avatar, barTitle, canRemove, esc, progress, reactionsRow, streakBadge, timerBar, topBar } from '../ui.js';
+import { LEAVE_BUTTON, SPINNER, avatar, barTitle, esc, progress, reactionsRow, removable, streakBadge, timerBar, topBar } from '../ui.js';
 
 function bar(view) {
   return topBar(LEAVE_BUTTON, barTitle(`${view.round.n} / ${view.round.total}`));
@@ -170,16 +170,12 @@ function cards(view, { picked, late, photo }) {
 /**
  * Who has answered: a small avatar per player, with the dashed ring while the round waits
  * for them, the red warning light while they are offline (the round does not wait for them,
- * `ui.avatar`). A player this phone may remove (`ui.canRemove`) is a button for "Remove?".
+ * `ui.avatar`). A player this phone may remove is a button for "Remove?" (`ui.removable`).
  */
 function dots(view) {
   if (view.phase !== 'show') return '';
   const answered = new Set(view.round.answered);
-  const dot = (p) => {
-    const a = avatar(p, 'sm', { waiting: !answered.has(p.id), offline: !p.connected });
-    const label = p.connected ? `${esc(p.name)}: remove from game` : `${esc(p.name)} is offline: remove from game`;
-    return canRemove(view, p) ? `<button data-act="remove" data-v="${esc(p.id)}" aria-label="${label}">${a}</button>` : a;
-  };
+  const dot = (p) => removable(view, p, avatar(p, 'sm', { waiting: !answered.has(p.id), offline: !p.connected }));
   return `<div class="flex flex-wrap justify-center gap-1">${view.players.map(dot).join('')}</div>`;
 }
 

@@ -1,10 +1,10 @@
 /**
- * Shared UI building blocks: HTML escaping, avatars (and how an offline player looks, and
- * who may remove them), the top bar and its buttons, the logo with the big title, the two
- * ways to show a wait (the spinner and the progress bar), the timer bar, the streak's badge,
- * the list of rules or steps, the quiet scrollbars, the one toast, the row that scrolls
- * sideways with its arrow (the lobby's players, the reactions), and the reaction row with its
- * floating emojis.
+ * Shared UI building blocks: HTML escaping, avatars (and how an offline player looks, who
+ * may remove them, and the button that opens "Remove?"), the top bar and its buttons, the
+ * logo with the big title, the two ways to show a wait (the spinner and the progress bar),
+ * the timer bar, the streak's badge, the list of rules or steps, the quiet scrollbars, the
+ * one toast, the row that scrolls sideways with its arrow (the lobby's players, the
+ * reactions), and the reaction row with its floating emojis.
  *
  * Mechanisms: every view (`web/js/views/`) builds HTML strings with these helpers;
  * `web/js/main.js` paints them. All transient feedback goes through `toast`; confirmations
@@ -72,6 +72,18 @@ export const avatar = (player, size = 'md', { waiting = false, offline = false, 
  * offline. The room decides the same way (`remove` in src/game/rules.js).
  */
 export const canRemove = (view, p) => p.id !== view.me.id && (view.hostId === view.me.id || !p.connected);
+
+/**
+ * Player `p` as a list shows them (`inner`: the lobby's pill, an avatar of "who has
+ * answered"): when this phone may remove them (`canRemove`), a button that opens the "Remove?"
+ * sheet, named for screen readers (and the tests) by who it is and whether they are offline;
+ * otherwise just `inner`, in a `<div>` with the classes `cls` when there are any.
+ */
+export function removable(view, p, inner, cls = '') {
+  if (!canRemove(view, p)) return cls ? `<div class="${cls}">${inner}</div>` : inner;
+  const label = `${esc(p.name)}${p.connected ? '' : ' is offline'}: remove from game`;
+  return `<button${cls ? ` class="${cls}"` : ''} data-act="remove" data-v="${esc(p.id)}" aria-label="${label}">${inner}</button>`;
+}
 
 /**
  * The bar at the top of a screen: a button on the left (leave, back), a title in the middle

@@ -55,7 +55,7 @@
 import { SETTINGS, normalizeSettings } from '../../shared/config.js';
 import { NUDGE, bulgeRows, startsWith } from '../nudge.js';
 import { photos } from '../photos.js';
-import { HELP_BUTTON, LEAVE_BUTTON, OFFLINE_LOOK, SPINNER, avatar, canRemove, colourOf, esc, sidewaysRow, topBar } from '../ui.js';
+import { HELP_BUTTON, LEAVE_BUTTON, OFFLINE_LOOK, SPINNER, avatar, colourOf, esc, removable, sidewaysRow, topBar } from '../ui.js';
 
 const label = (key, value) => {
   const setting = SETTINGS.find((s) => s.key === key);
@@ -245,7 +245,8 @@ function startNow({ view }) {
  * A player's pill, its look by how the game stands with them: ready (green), not ready
  * (dashed grey), offline (the red warning light, `ui.OFFLINE_LOOK`, with "Offline, tap to
  * remove" under the name). A player this phone may remove (`ui.canRemove`: the host anyone
- * else, everyone an offline player) is a button that opens the "Remove?" sheet. It is as
+ * else, everyone an offline player) is a button that opens the "Remove?" sheet
+ * (`ui.removable`). It is as
  * tall as its row (`players`), the offline note's two lines included, and a long name is cut
  * short, so one name never takes a row's width.
  */
@@ -257,10 +258,7 @@ function chip(view, p) {
     : `<span class="max-w-28 truncate">${esc(p.name)}</span>`;
   const inner = `${avatar(p, 'sm')}${name}${p.id === view.hostId ? '<span aria-label="Host">👑</span>' : ''}${p.ready && !offline ? '<span class="text-green">✓</span>' : ''}`;
   const cls = `flex items-center gap-1 rounded-full border-2 pr-2 pl-0.5 text-xs ${look}`;
-  const label = offline ? `${esc(p.name)} is offline: remove from game` : `${esc(p.name)}: remove from game`;
-  return canRemove(view, p)
-    ? `<button class="${cls}" data-act="remove" data-v="${esc(p.id)}" aria-label="${label}">${inner}</button>`
-    : `<div class="${cls}">${inner}</div>`;
+  return removable(view, p, inner, cls);
 }
 
 /**
