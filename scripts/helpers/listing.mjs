@@ -80,6 +80,12 @@ export function problems(exists, listings = LISTINGS) {
       else if (length > limit) found.push(`${platform}: ${key} has ${length} characters, ${limit} fit`);
     }
   }
+  // App Store Connect refuses emoji in its texts ("invalid characters"; arrows and curly
+  // quotes are fine), so one fails the tests here instead of a release halfway through.
+  for (const key of Object.keys(LIMITS.ios)) {
+    const emoji = String(listings.ios[key] || '').match(/\p{Extended_Pictographic}/gu);
+    if (emoji) found.push(`ios: ${key} has ${[...new Set(emoji)].join(' ')}, and App Store Connect refuses emoji`);
+  }
   const keywords = (listings.ios.keywords || '').split(',');
   const taken = new Set(words(`${listings.ios.name} ${listings.ios.subtitle}`));
   for (const keyword of keywords) {

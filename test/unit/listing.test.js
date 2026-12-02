@@ -1,7 +1,8 @@
 /**
  * The store listings (`store/*_listing.js`, read by `scripts/helpers/listing.mjs`): what a
  * store would refuse or waste fails here, in every test run, instead of at release time
- * (`app-store.mjs submit` refuses the same problems). `./scripts/dev.sh store` shows them.
+ * (`app-store.mjs` refuses the same problems for `submit` and `testflight`). `./scripts/dev.sh
+ * store` shows them.
  */
 import { expect, test } from 'vitest';
 import { IMAGE_FILES, LISTINGS, problems } from '../../scripts/helpers/listing.mjs';
@@ -22,10 +23,11 @@ test('store/images holds exactly the images the stores get, named by who gets th
 
 test('the checks find what a store would refuse', () => {
   const { ios } = LISTINGS;
-  const bad = { ...LISTINGS, ios: { ...ios, subtitle: 'x'.repeat(31), keywords: `${ios.keywords},shot, cheap,shot`, whatsNew: '' } };
+  const bad = { ...LISTINGS, ios: { ...ios, subtitle: 'x'.repeat(31), keywords: `${ios.keywords},shot, cheap,shot`, whatsNew: '', promotionalText: 'New ✨ Update →' } };
   expect(problems(() => false, bad)).toEqual(expect.arrayContaining([
     'ios: subtitle has 31 characters, 30 fit',
     'ios: whatsNew is missing',
+    'ios: promotionalText has ✨, and App Store Connect refuses emoji',
     'ios: keyword "shot" repeats "shot" from the name or subtitle, which count already',
     'ios: keyword " cheap" has a space next to a comma or is empty (spaces count toward the limit)',
     'ios: a keyword is there twice',

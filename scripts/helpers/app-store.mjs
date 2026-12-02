@@ -304,10 +304,12 @@ async function setPriceAndCountries(app) {
  * every group, and the build sent to the beta check: the team has it at once, the public
  * link once Apple approves it (usually within a day). Running it again only updates the
  * texts: a build already in a group or sent to the check stays as it is. It refuses a
- * production build, and a group that would get every build by itself.
+ * production build, a listing a store would refuse (`problems`), and a group that would get
+ * every build by itself.
  */
 async function sendToTestFlight(app) {
   if (ENVIRONMENT !== 'staging') throw new Error('TestFlight carries only staging builds; a production build goes to App Review: ./scripts/release-apps.sh production ios --submit');
+  checkListing();
   const groups = (await get(`/v1/apps/${app.id}/betaGroups`)).data;
   const every = groups.find((g) => g.attributes.isInternalGroup && g.attributes.hasAccessToAllBuilds);
   if (every) throw new Error(`The TestFlight group ${every.attributes.name} gets every build by itself, production builds too: set it up again without that (docs/apps.md, First release).`);
@@ -365,10 +367,14 @@ async function withdraw() {
   console.log('✓ Taken back from App Review; ./scripts/release-apps.sh production ios --submit sends the current version in its place.');
 }
 
-async function submit() {
-  // A listing a store would refuse stops here, before anything at Apple changes.
+/** A listing a store would refuse stops `submit` and `testflight` before anything at Apple changes. */
+function checkListing() {
   const found = problems((file) => fs.existsSync(path.join(ROOT, file)));
   if (found.length) throw new Error(`The listing is not ready (./scripts/dev.sh store shows it):\n  ${found.join('\n  ')}`);
+}
+
+async function submit() {
+  checkListing();
   if (!AGE_RATING.ageRatingOverrideV2) throw new Error(`Apple has no ${LEGAL.minAge}+ rating (13, 16 or 18): LEGAL.minAge in web/shared/config.js`);
   const app = await findApp();
   await setAppDetails(app, await appInfo(app));
