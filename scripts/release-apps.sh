@@ -5,6 +5,8 @@
 #       Test builds, talking to the staging server: the iPhone app to TestFlight (the team at
 #       once, the public link after Apple's beta check), the Android app to Google Play's
 #       internal test track. From any branch; never to App Review or the production track.
+#       An iPhone build of this version uploaded before goes into TestFlight's groups as it
+#       is, without building again (so a run that stopped after its upload can be finished).
 #   ./scripts/release-apps.sh production [ios] [android] [--submit]
 #       Store builds, talking to the production server, only from a clean main: the iPhone app
 #       to App Store Connect, where it waits for App Review (never in TestFlight, which carries
@@ -107,7 +109,10 @@ track=internal
 mkdir -p dist
 
 # An iPhone build of this version for this environment that is in App Store Connect already
-# is never built again (Apple refuses a build number twice): --submit sends it as it is.
+# is never built again (Apple refuses a build number twice): --submit sends it as it is, and
+# staging puts it into TestFlight's groups again (a step that changes nothing twice, so it
+# finishes a run that stopped after the upload). Only a production build without --submit
+# has nothing left to do.
 ios_uploaded=false
 if has ios && [ "$upload" = true ]; then
   rc=0
@@ -117,8 +122,8 @@ if has ios && [ "$upload" = true ]; then
     10) ;;
     *) fail "App Store Connect could not be asked about build $build." "Check the connection and the key in secrets/, then run it again." ;;
   esac
-  if [ "$ios_uploaded" = true ] && [ "$submit" = false ]; then
-    fail "Version $version is uploaded for $environment already (build $build)." "Raise the version in package.json and APP.version (web/shared/config.js) for a new upload$([ "$environment" = production ] && echo ", or send this build to App Review: ./scripts/release-apps.sh production ios --submit")."
+  if [ "$ios_uploaded" = true ] && [ "$environment" = production ] && [ "$submit" = false ]; then
+    fail "Version $version is uploaded for production already (build $build)." "Send this build to App Review: ./scripts/release-apps.sh production ios --submit, or raise the version in package.json and APP.version (web/shared/config.js) for a new upload."
   fi
 fi
 
@@ -239,7 +244,7 @@ PLIST
 
 release_ios() {
   if [ "$ios_uploaded" = true ]; then
-    echo "→ iPhone: build $build ($version, $environment) is in App Store Connect already: sending it as it is"
+    echo "→ iPhone: build $build ($version, $environment) is in App Store Connect already: sending it as it is (new code needs a higher version in package.json and APP.version)"
   else
     build_ios
   fi
