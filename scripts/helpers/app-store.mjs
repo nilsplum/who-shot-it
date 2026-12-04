@@ -377,8 +377,11 @@ async function submit() {
   checkListing();
   if (!AGE_RATING.ageRatingOverrideV2) throw new Error(`Apple has no ${LEGAL.minAge}+ rating (13, 16 or 18): LEGAL.minAge in web/shared/config.js`);
   const app = await findApp();
-  await setAppDetails(app, await appInfo(app));
+  // The version comes first: while one is live, the page's name, subtitle and privacy policy
+  // URL (the app info) can be changed only on the editable app info Apple makes together with
+  // the next version; before it exists, Apple answers "can not be modified in the current state".
   const { version, loc } = await setVersion(app);
+  await setAppDetails(app, await appInfo(app));
   await setReviewDetails(version);
   await setScreenshots(loc);
   await setPriceAndCountries(app);
