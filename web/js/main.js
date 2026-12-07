@@ -5,11 +5,12 @@
  * Mechanisms:
  * - Boot: opened in a plain browser (`phone.inApp` is false) this page is the website and
  *   shows only the invite page (`views/landing.js`). In the store apps every start plays the
- *   opening over the app while it starts (`startIntro`, `intro.js`; a tap skips it). The terms
- *   come first after every install and update (`views/welcome.js`, `termsToken`); then the app
- *   rejoins the game this phone was in
- *   (after the app was closed), and an invite link (`phone.onInvite`) turns the home
- *   screen into "Join <CODE>".
+ *   opening (`startIntro`, `intro.js`; a tap skips it): the phone's launch screen stays until
+ *   the page shows the opening's first frame, and the app's own work (photo access, the photo
+ *   bucket, rejoining the game this phone was in) starts only once the opening is over
+ *   (`startApp`), so it plays without a stutter. The terms come first after every install
+ *   and update (`views/welcome.js`, `termsToken`), and an invite link (`phone.onInvite`) turns
+ *   the home screen into "Join <CODE>".
  * - Create: "Create game" opens the "New game" step (`session.setup`, presets and
  *   settings for this phone), "Start game" creates the room with those settings.
  * - The version gate: the app asks its server once per start which versions may play there
@@ -105,7 +106,7 @@ import { RoomSocket } from './connection.js';
 import { cut, nextNumberIn, onTheClock } from './countdown.js';
 import { startEffect, stopEffects } from './effects.js';
 import { FADE, endIntro, playIntro } from './intro.js';
-import { allPhotosWay, askForRating, askPhotoAccess, buzz, inApp, keepAwake, onBack, onInvite, onResume, openSettings, photoAccess, platform, share, updateLink } from './phone.js';
+import { allPhotosWay, askForRating, askPhotoAccess, buzz, hideLaunchScreen, inApp, keepAwake, onBack, onInvite, onResume, openSettings, photoAccess, platform, share, updateLink } from './phone.js';
 import { chosenBlobs, heldLayers, holdPhoto, leaveSet, photos, resetPhotos, roll, setNeeds, startPhotos, swap } from './photos.js';
 import { playPodium } from './podium.js';
 import { playReveal } from './reveal.js';
@@ -456,21 +457,49 @@ function syncQuiet() {
  * The opening (`intro.js`), once per start of the app: the page loads on a cold start only
  * (coming back from the background keeps it), so nothing more is needed to play it once.
  * Painted over everything in its final state (`views/overlays.js` `introScreen`), its story
- * played over it in the same task, then it fades and is gone; the app starts underneath
- * meanwhile, so nobody waits for it. With Reduce Motion its final frame stays a moment,
- * without movement or vibration.
+ * held on its first frame in the same task; once that frame is loaded the phone's launch
+ * screen gives way to it (`phone.hideLaunchScreen`) and the story plays, then it fades and is
+ * gone, and the app starts its work (`closeIntro`, `startApp`). The start screen is painted
+ * underneath from the first moment, so the end of the opening uncovers it. With Reduce Motion
+ * its final frame stays a moment, without movement or vibration.
  */
 function startIntro() {
   paintIntro(introScreen);
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  playIntro($('intro').firstElementChild, buzz, { still }).then(() => closeIntro(FADE.end));
+  // An opening that fails never keeps the app covered: the launch screen goes and the app starts.
+  playIntro($('intro').firstElementChild, buzz, { still, shown: hideLaunchScreen })
+    .catch(hideLaunchScreen)
+    .then(() => closeIntro(FADE.end));
 }
 
-/** Fades the opening out over `ms` and empties its root; once it fades, a tap or its own end changes nothing more. */
+/**
+ * Fades the opening out over `ms`, empties its root and starts the app's work (`startApp`);
+ * once it fades, a tap or its own end changes nothing more.
+ */
 function closeIntro(ms) {
   const el = $('intro').firstElementChild;
   if (!el || el.hasAttribute('data-ending')) return;
-  endIntro(el, ms).then(() => paintIntro(null));
+  endIntro(el, ms).then(() => {
+    paintIntro(null);
+    startApp();
+  });
+}
+
+let started = false;
+
+/**
+ * The app's own work, once per start, after the opening (played to its end or skipped): it
+ * waits for it because reading photos is heavy (the phone shrinks them, the page turns each
+ * into a picture), and the opening should have the phone to itself. Photo access and with it
+ * the photo bucket, as soon as the terms are accepted (`checkAccess`), and the game this
+ * phone was in (`enterRoom`). Light work starts at once instead (main.js's boot): the start
+ * screen, the version gate, invite links.
+ */
+function startApp() {
+  if (started) return;
+  started = true;
+  if (device.agreed === termsToken()) checkAccess();
+  if (device.room && device.name && device.agreed === termsToken()) enterRoom(device.room);
 }
 
 // ---------- Room ----------
@@ -1187,7 +1216,8 @@ if (!inApp()) {
   const code = location.pathname.slice(1).toUpperCase();
   paintApp(landingScreen(isRoomCode(code) ? code : null));
 } else {
-  // First, so the launch screen gives way to the opening's first frame.
+  // First, so the launch screen gives way to the opening's first frame; the app's own work
+  // follows it (`startApp`).
   startIntro();
   syncPhotoNeeds();
   // Once per start: whether a newer version is out, and whether this one may still play.
@@ -1195,9 +1225,6 @@ if (!inApp()) {
     session.gate = gate;
     render();
   });
-  // The photo bucket starts filling as soon as the terms are accepted and the app may read photos.
-  if (device.agreed === termsToken()) checkAccess();
-  if (device.room && device.name && device.agreed === termsToken()) enterRoom(device.room);
   onInvite((code) => {
     if (session.code === code) return;
     if (session.code) {

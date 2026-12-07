@@ -10,8 +10,9 @@
  * Haptics plugin writes down what the phone would feel (`window.felt`: an impact's
  * strength, or a vibration as "120 ms"), and every big version the app asks for
  * (`window.pulled`, with its `download` switch), how many previews it was handed
- * (`window.previewed`) and how often the app asked for the store's rating window
- * (`window.rated`). It says it is an iPhone (Capacitor's `getPlatform`; `platform` makes it an
+ * (`window.previewed`), how often the app asked for the store's rating window
+ * (`window.rated`) and how often it let the phone's launch screen go (`window.launched`,
+ * through a stand-in for Capacitor's SplashScreen plugin). It says it is an iPhone (Capacitor's `getPlatform`; `platform` makes it an
  * Android phone), so "How to play" shows the App Store's review link. Everything else of the app (screens, sockets, uploads,
  * server) is the real thing.
  *
@@ -92,6 +93,7 @@ export function installFakePhone({ photos, size = photos.length, preview = null,
   window.pulled = [];
   window.previewed = 0;
   window.rated = 0;
+  window.launched = 0;
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const library = Array.from({ length: size }, (_, i) => {
     const p = photos[i % photos.length];
@@ -141,6 +143,11 @@ export function installFakePhone({ photos, size = photos.length, preview = null,
         getLaunchUrl: async () => null,
         minimizeApp: async () => {},
       },
+      SplashScreen: {
+        hide: async () => {
+          window.launched += 1;
+        },
+      },
       Haptics: {
         impact: async ({ style }) => {
           window.felt.push(style);
@@ -165,7 +172,7 @@ export async function newPhone(browser, phone = { photos: library }, options = {
 }
 
 /**
- * The opening plays on every start of the app (web/js/intro.js) and covers it for about two
+ * The opening plays on every start of the app (web/js/intro.js) and covers it for about four
  * seconds: a phone whose test is about something else taps it away right after the page has
  * loaded, as a player may (`ACTIONS.intro`; if it has ended by itself, there is nothing to tap).
  * Without this every first tap would wait for it to end.

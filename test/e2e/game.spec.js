@@ -1,6 +1,7 @@
 /**
- * The opening on every start of the app (felt beat by beat, a tap skips it, a still frame
- * with Reduce Motion, never on the website). Friends play a whole game on three phones (the
+ * The opening on every start of the app (the launch screen giving way to it, felt beat by
+ * beat, the photos waiting for it, a tap skips it, a still frame with Reduce Motion, never
+ * on the website). Friends play a whole game on three phones (the
  * real app UI, a fake photo library): the terms, the "New game" step with a preset and the settings "?", joining by code, a
  * phone going offline (its red pill, removed by a guest, who cannot block), the host removing
  * a player (told so, the code kept, back in with it) and then blocking them (told so, refused
@@ -83,23 +84,32 @@ async function startFirstGame(page) {
   await page.getByRole('button', { name: 'Yes, start', exact: true }).click();
 }
 
-test('the opening: WHO SHOT IT ? on every start of the app, felt beat by beat; a tap skips it; still with Reduce Motion; never on the website', async ({ browser }) => {
+test('the opening: WHO SHOT IT ? on every start of the app, felt beat by beat, the photos after it; a tap skips it; still with Reduce Motion; never on the website', async ({ browser }) => {
   const opening = (page) => page.getByRole('button', { name: 'Who Shot It?' });
-  // It plays by itself over the app while it starts: the shutter's click and each word a
-  // light tap, the "?" landing a heavy thud; then the app is there, nothing else felt.
-  const phone = await newPhone(browser);
+  // The phone's launch screen gives way to its first frame, once; it plays by itself over the
+  // app while it starts: the shutter's click and each word a light tap, the "?" landing a
+  // heavy thud; then the app is there, nothing else felt. (A phone that may read every photo.)
+  const phone = await newPhone(browser, { photos: library, access: 'full' });
   await phone.goto('/');
   await expect(opening(phone)).toBeVisible();
+  await expect.poll(() => phone.evaluate(() => window.launched)).toBe(1);
   for (const word of ['Who', 'Shot', 'It']) await expect(opening(phone).getByText(word, { exact: true })).toBeVisible();
   await expect(opening(phone)).toHaveCount(0);
   expect(await phone.evaluate(() => window.felt)).toEqual(['LIGHT', 'LIGHT', 'LIGHT', 'LIGHT', 'HEAVY']);
+  expect(await phone.evaluate(() => window.launched)).toBe(1);
   await phone.getByRole('button', { name: 'I agree, let’s play' }).click();
-  // Every start plays it again (the page loads anew); a tap ends it at once: it fades in a
-  // moment, lets taps through from then on and vibrates no more.
+  await expect.poll(() => phone.evaluate(() => window.previewed)).toBeGreaterThan(0);
+  // Every start plays it again (the page loads anew), and the photos wait for it: for a
+  // second of it the phone reads none. A tap ends it at once: it fades in a moment, lets taps
+  // through from then on and vibrates no more; then the photos come.
   await phone.reload();
+  await expect(opening(phone)).toBeVisible();
+  await phone.waitForTimeout(1000);
+  expect(await phone.evaluate(() => window.previewed)).toBe(0);
   await opening(phone).click();
   const felt = await phone.evaluate(() => window.felt.length);
   await expect(opening(phone)).toHaveCount(0);
+  await expect.poll(() => phone.evaluate(() => window.previewed)).toBeGreaterThan(0);
   await phone.waitForTimeout(2500);
   expect(await phone.evaluate(() => window.felt.length)).toBe(felt);
   // Reduce Motion: its final frame for a moment, without movement or vibration.

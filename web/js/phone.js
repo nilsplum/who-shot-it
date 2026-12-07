@@ -2,9 +2,9 @@
  * Everything the app needs from the phone, in one place: photo access, random previews
  * and the chosen photos, keeping the screen on, opening the app's settings and the store's
  * own rating window (the app's own native plugin `Phone`, `docs/apps.md`), the share sheet,
- * invite links, the Android back button and vibration (Capacitor's official App, Share and
- * Haptics plugins), which platform it runs on, where the server is, and where this build
- * gets a newer version.
+ * invite links, the Android back button, vibration and the launch screen (Capacitor's
+ * official App, Share, Haptics and SplashScreen plugins), which platform it runs on, where
+ * the server is, and where this build gets a newer version.
  *
  * Mechanisms: inside the store apps Capacitor injects `window.Capacitor` with a proxy per
  * native plugin. The same page opened in a plain browser has no `Phone` plugin: it is the
@@ -166,6 +166,20 @@ export function keepAwake(on) {
 export function askForRating() {
   const phone = plugin('Phone');
   if (phone && typeof phone.requestReview === 'function') phone.requestReview().catch(() => {});
+}
+
+// ---------- Launch screen ----------
+
+/**
+ * Lets the phone's launch screen go (Capacitor's SplashScreen plugin, set up in
+ * `capacitor.config.json`, `docs/apps.md`). It stays from the moment the app is tapped until
+ * the page shows the same picture, the opening's first frame (`intro.js`, `shown`), so a
+ * start never shows an empty or half-loaded page; if the page never calls this, the plugin
+ * lets it go by itself after `launchShowDuration`. Nothing without the plugin.
+ */
+export function hideLaunchScreen() {
+  const splash = plugin('SplashScreen');
+  if (splash) splash.hide().catch(() => {});
 }
 
 // ---------- Vibration ----------

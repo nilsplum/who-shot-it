@@ -70,7 +70,7 @@
 
   /* After the yellow, two warmer colours, each with its own job, and the signals. Red is
      kept for what is wrong or final, so a red mark always means "wrong" or "careful". */
-  --color-orange: #ef7f16; /* the second colour: "No →", Join, Change, Custom (on its own tint, `bg-orange/15`) */
+  --color-orange: #ef7f16; /* the second colour: "No →", Join, and the underlined "Change" and "Why all photos?" */
   --color-ember: #dc5905; /* heat and hurry: the answer timer running out, a hot streak (7 and up) */
   --color-red: #ff392d; /* wrong, no answer, leaving and deleting, blocking, no swaps left, a player who is offline */
   --color-red-dark: #4a1a14; /* behind a wrong pick, behind a player who is offline */
@@ -607,13 +607,10 @@
   .btn {
     @apply block w-full rounded-2xl bg-raised p-4 text-center text-lg font-bold active:scale-98 disabled:opacity-35;
   }
-  /* A quiet text button under the main actions ("Play without photos", "Not now", …). */
+  /* A quiet text button under the main actions ("Play without photos", "Not now", …).
+     views/lobby.js `ASIDE` makes it orange and underlined for a step aside that should read
+     as a tap ("Change", "Why all photos?"). */
   .link {
     @apply mx-auto mt-1.5 block p-2.5 text-center text-sm text-muted;
-  }
-  /* A small button in the second colour, orange on its own tint, as wide as its words: a
-     step aside from the main way (New game's "Custom", the lobby's "Change" after Yes). */
-  .pill {
-    @apply flex w-fit items-center gap-1.5 rounded-full bg-orange/15 px-3.5 py-2 text-sm font-bold text-orange active:scale-97;
   }
 }

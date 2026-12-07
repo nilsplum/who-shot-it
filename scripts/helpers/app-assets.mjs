@@ -14,14 +14,18 @@
  * The icon has two layers, `#bg` and `#mark`: iPhone icons use both; Android's adaptive
  * icon gets them as separate images (background and foreground), with the mark inside the
  * 66 dp safe zone so no launcher mask cuts it. The launch screens show the logo for dark
- * backgrounds (the file's second view, `#logo`) on the app's background, the same logo the
- * app's start screen shows (`ui.js` `hero`); the opening (`web/js/intro.js`) starts from it
- * at the size and place the iPhone's launch screen shows it, so a change of `launch(…)` there
- * is a change of `launchLogo` there too.
+ * backgrounds (the file's second view, `#logo`), the same logo the app's start screen shows
+ * (`ui.js` `hero`), `LAUNCH_LOGO` wide in the middle of the app's dark, where the opening
+ * (`web/js/intro.js`) starts from it. Both get the logo alone, on nothing, and put it on the
+ * dark themselves: the iPhone's launch storyboard (`LaunchScreen.storyboard`) at its size in
+ * points (1x, 2x and 3x), Android's launch screen (`res/values/styles.xml`) as its icon, which
+ * it draws in a 288 dp box. A small logo, not a whole screen: iOS shows a launch image of a
+ * whole screen's size as black.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
+import { LAUNCH_LOGO } from '../../web/shared/config.js';
 import { colour } from './colours.mjs';
 import { IMAGES } from './listing.mjs';
 
@@ -44,8 +48,10 @@ const page = (body, { background = 'transparent', only = null } = {}) => `<style
 const sized = (share, rounded = false) => `<div style="width:${share * 100}vmin;height:${share * 100}vmin;${rounded ? 'border-radius:22.37%;overflow:hidden;' : ''}">${icon}</div>`;
 
 const fullIcon = page(sized(1));
-/** A launch screen: the logo for dark backgrounds at `share` of the shorter side, on the app's background. */
-const launch = (share) => page(`<div style="width:${share * 100}vmin;height:${share * 100}vmin">${logo}</div>`, { background: colour('dark') });
+/** The logo for dark backgrounds at `share` of the image's side, on nothing (the launch screens). */
+const launch = (share) => page(`<div style="width:${share * 100}vmin;height:${share * 100}vmin">${logo}</div>`);
+/** The box Android's launch screen draws its icon in (288 dp; drawn at 4 px per dp so every screen gets it sharp), with the logo `LAUNCH_LOGO` dp wide in its middle. */
+const ANDROID_LAUNCH_BOX = 288;
 /** The Android store's banner (its feature graphic): the icon's own background, the icon, the name in the dark colour. */
 const featureGraphic = page(`<div style="position:fixed;inset:0">${icon.replace('<svg ', '<svg preserveAspectRatio="none" ').replace('id="mark"', 'id="mark-hidden" style="display:none"')}</div>
   <div style="position:relative;display:flex;align-items:center;gap:56px">
@@ -54,25 +60,20 @@ const featureGraphic = page(`<div style="position:fixed;inset:0">${icon.replace(
 
 const android = 'android/app/src/main/res';
 const densities = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
-const splash = { mdpi: [320, 480], hdpi: [480, 800], xhdpi: [720, 1280], xxhdpi: [960, 1600], xxxhdpi: [1280, 1920] };
 
 /** [file, width, height, html, transparent] */
 const targets = [
-  // iPhone: the App Store icon (opaque, iOS rounds the corners) and the launch screen.
+  // iPhone: the App Store icon (opaque, iOS rounds the corners) and the launch screen's logo
+  // (`Splash`, at 1x, 2x and 3x; its Contents.json names the three).
   ['ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', 1024, 1024, fullIcon],
-  ...['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']
-    .map((f) => [`ios/App/App/Assets.xcassets/Splash.imageset/${f}`, 2732, 2732, launch(0.12)]),
+  ...[1, 2, 3].map((x) => [`ios/App/App/Assets.xcassets/Splash.imageset/splash@${x}x.png`, LAUNCH_LOGO * x, LAUNCH_LOGO * x, launch(1), true]),
   // Android: the adaptive icon's two layers (108 dp; the mark within the 66 dp safe zone)
-  // and the launch screens.
+  // and the launch icon (one image, which the launch screen scales into its box).
   ...Object.entries(densities).flatMap(([d, x]) => [
     [`${android}/mipmap-${d}/ic_launcher_foreground.png`, 108 * x, 108 * x, page(sized(66 / 108), { only: 'mark' }), true],
     [`${android}/mipmap-${d}/ic_launcher_background.png`, 108 * x, 108 * x, page(sized(1), { only: 'bg' })],
   ]),
-  [`${android}/drawable/splash.png`, 480, 320, launch(0.3)],
-  ...Object.entries(splash).flatMap(([d, [w, h]]) => [
-    [`${android}/drawable-port-${d}/splash.png`, w, h, launch(0.3)],
-    [`${android}/drawable-land-${d}/splash.png`, h, w, launch(0.3)],
-  ]),
+  [`${android}/drawable-nodpi/splash_logo.png`, ANDROID_LAUNCH_BOX * 4, ANDROID_LAUNCH_BOX * 4, launch(LAUNCH_LOGO / ANDROID_LAUNCH_BOX), true],
   // The stores' icons and banner, at the sizes the stores ask for (listing.mjs).
   ...[[IMAGES.ios.icon, fullIcon], [IMAGES.android.icon, fullIcon], [IMAGES.android.featureGraphic, featureGraphic]]
     .map(([image, html]) => [image.file, image.width, image.height, html]),

@@ -3,11 +3,12 @@
  * that restates one of its values because it cannot import it: the web page, the legal page, the Capacitor
  * config, the native projects and wrangler.jsonc. A copy that drifts fails here. Also the
  * colours: their one home is the theme in styles/app.css, and the app's code and pages, and
- * the drafts that try out new ones (drafts/), only name them.
+ * the drafts that try out new ones (drafts/), only name them; the few files that cannot read
+ * it (the page's theme colour, the icon, the apps' dark) restate them under a test here.
  */
 import { describe, expect, test } from 'vitest';
 import {
-  APP, ENVIRONMENTS, EMOJIS, LEGAL, LIMITS, PRESETS, REACTIONS, SETTINGS, SETTINGS_DEFAULTS, SILENT_VERSION, STORES, buildNumber, isRoomCode, isVersion, mayPlay,
+  APP, ENVIRONMENTS, EMOJIS, LAUNCH_LOGO, LEGAL, LIMITS, PRESETS, REACTIONS, SETTINGS, SETTINGS_DEFAULTS, SILENT_VERSION, STORES, buildNumber, isRoomCode, isVersion, mayPlay,
   normalizeGate, normalizeSetting, normalizeSettings, olderThan, presetOf, reviewLink,
 } from '../../web/shared/config.js';
 import indexHtml from '../../web/index.html?raw';
@@ -18,16 +19,18 @@ import wranglerConfig from '../../wrangler.jsonc?raw';
 import stylesCss from '../../styles/app.css?raw';
 import androidManifest from '../../android/app/src/main/AndroidManifest.xml?raw';
 import androidStrings from '../../android/app/src/main/res/values/strings.xml?raw';
+import androidStyles from '../../android/app/src/main/res/values/styles.xml?raw';
 import androidGradle from '../../android/app/build.gradle?raw';
 import iosInfo from '../../ios/App/App/Info.plist?raw';
 import iosProject from '../../ios/App/App.xcodeproj/project.pbxproj?raw';
+import iosLaunch from '../../ios/App/App/Base.lproj/LaunchScreen.storyboard?raw';
 
 /** Every text file of the repo that people write (the built stylesheet web/css/app.css is not one). */
 const texts = import.meta.glob([
   '../../web/**/*.{js,mjs,html,css,svg}', '!../../web/css/**', '../../styles/**/*.css', '../../src/**/*.js', '../../test/**/*.js', '../../docs/**/*.md', '../../store/**/*.js', '../../*.md', '../../scripts/**/*.{sh,mjs}',
   '../../drafts/**/*.{js,html,css,md}',
-  '../../android/app/src/main/java/**/*.java', '../../android/app/src/main/AndroidManifest.xml', '../../android/app/build.gradle',
-  '../../ios/App/App/*.swift', '../../ios/App/App/Info.plist', '../../ios/App/App/PrivacyInfo.xcprivacy',
+  '../../android/app/src/main/java/**/*.java', '../../android/app/src/main/AndroidManifest.xml', '../../android/app/build.gradle', '../../android/app/src/main/res/values/styles.xml',
+  '../../ios/App/App/*.swift', '../../ios/App/App/Info.plist', '../../ios/App/App/PrivacyInfo.xcprivacy', '../../ios/App/App/Base.lproj/LaunchScreen.storyboard',
 ], { query: '?raw', import: 'default', eager: true });
 
 /** wrangler.jsonc without its comments (it is JSON with comments). */
@@ -218,6 +221,12 @@ describe('values restated outside the config', () => {
     expect(() => buildNumber('1.0.9', 'local')).toThrow('No environment "local"');
   });
 
+  test('the iPhone\'s launch screen draws its logo at the launch logo\'s size (Android\'s image is drawn at it)', () => {
+    expect(iosLaunch.match(/<constraint firstAttribute="(?:width|height)" constant="(\d+)"/g)).toEqual([
+      `<constraint firstAttribute="width" constant="${LAUNCH_LOGO}"`, `<constraint firstAttribute="height" constant="${LAUNCH_LOGO}"`,
+    ]);
+  });
+
   test('the legal page: its date is the terms version, its age the minimum age', () => {
     const date = new Date(`${LEGAL.version}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
     expect(legalHtml).toContain(`Last updated: ${date}`);
@@ -228,6 +237,15 @@ describe('values restated outside the config', () => {
 describe('colours: styles/app.css is their one home', () => {
   test('the page restates the dark background as its theme colour', () => {
     expect(indexHtml).toContain(`<meta name="theme-color" content="${colour('dark')}">`);
+  });
+
+  test('the apps restate the dark for their launch screens and the web view under the page', () => {
+    expect(JSON.parse(capacitorConfig).backgroundColor).toBe(colour('dark'));
+    expect(androidStyles).toContain(`<color name="launch_background">${colour('dark')}</color>`);
+    // The storyboard writes it as sRGB parts from 0 to 1.
+    const [, red, green, blue] = iosLaunch.match(/<color key="backgroundColor" red="([\d.]+)" green="([\d.]+)" blue="([\d.]+)" alpha="1" colorSpace="custom" customColorSpace="sRGB"\/>/);
+    const hex = `#${[red, green, blue].map((part) => Math.round(part * 255).toString(16).padStart(2, '0')).join('')}`;
+    expect(hex).toBe(colour('dark'));
   });
 
   test('the icon restates only theme colours: the yellow, the dark and the ink', () => {

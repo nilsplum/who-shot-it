@@ -1,10 +1,10 @@
 /**
  * Shared UI building blocks: HTML escaping, avatars (and how an offline player looks, who
  * may remove them, and the button that opens "Remove?"), the top bar and its buttons, the
- * logo with the big title, the two ways to show a wait (the spinner and the progress bar),
- * the timer bar, the streak's badge, the list of rules or steps, the way to all photos, the
- * quiet scrollbars, the one toast, the row that scrolls sideways with its arrow (the lobby's
- * players, the reactions), and the reaction row with its floating emojis.
+ * logo with the big title, the arrow of "No →", the two ways to show a wait (the spinner and
+ * the progress bar), the timer bar, the streak's badge, the list of rules or steps, the way
+ * to all photos, the quiet scrollbars, the one toast, the row that scrolls sideways with its
+ * arrow (the lobby's players, the reactions), and the reaction row with its floating emojis.
  *
  * Mechanisms: every view (`web/js/views/`) builds HTML strings with these helpers;
  * `web/js/main.js` paints them. All transient feedback goes through `toast`; confirmations
@@ -110,6 +110,16 @@ export const NAME_TITLE = 'Who <span class="text-yellow">Shot It?</span>';
 export const hero = (title, { small = false, more = '' } = {}) =>
   `<div class="text-center ${small ? 'mb-4.5' : 'mb-7'}"><img class="mx-auto animate-bob motion-reduce:animate-none ${small ? 'size-18' : 'size-24'}" src="/icons/icon.svg#logo" alt="">
     <h1 class="mt-3.5 font-display text-7xl font-extrabold tracking-tight">${title}</h1>${more}</div>`;
+
+/**
+ * The arrow after "No" (a new set), drawn instead of typed: the app's Inter has no arrow
+ * (Fontsource's latin subset), so a typed → came from each phone's own font, the iPhone's
+ * bold arrow centred on the word, Android's thin one sitting low. Drawn in the shape of the
+ * iPhone's, it is the same on every phone: in the text's colour, a little under the text's
+ * size, as heavy as the bold word next to it. Its button centres it on the word (`flex
+ * items-center`; with Inter the line's middle is the capitals' middle).
+ */
+export const ARROW = '<svg class="size-[0.95em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 
 /** A wait of unknown length (the photo being picked, joining); for a known amount, `progress`. */
 export const SPINNER = '<div class="mx-auto size-10 animate-spin rounded-full border-4 border-line border-t-yellow"></div>';

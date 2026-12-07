@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Android app's themes (Capacitor's, docs/apps.md): the app's own screen, and the launch
+  screen it opens with. Ours in them: the launch screen in the app's look.
+-->
 <resources>
 
     <!-- Base application theme. -->
@@ -15,8 +19,20 @@
         <item name="android:background">@null</item>
     </style>
 
-
+    <!--
+      The launch screen, from the tap on the icon until the page shows the opening's first
+      frame (Capacitor's SplashScreen plugin keeps it until web/js/phone.js hideLaunchScreen):
+      the logo for dark backgrounds on the app's dark, the same picture the opening
+      (web/js/intro.js) starts from. Android 12 and newer draw it with their splash screen API,
+      Android 10 and 11 through its compatibility library (the parent theme), both as the icon
+      in a 288 dp box in the middle, so it is the same on every Android. The image is drawn by
+      scripts/helpers/app-assets.mjs at LAUNCH_LOGO's size (web/shared/config.js).
+    -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/launch_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
     </style>
+
+    <!-- The app's dark, the theme's colour "dark" in styles/app.css (restated here, pinned by test/unit/config.test.js). -->
+    <color name="launch_background">#100b07</color>
 </resources>

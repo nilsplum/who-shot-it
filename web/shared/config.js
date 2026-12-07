@@ -38,6 +38,17 @@ export const APP = {
 };
 
 /**
+ * The side of the logo on the phones' launch screens (the logo for dark backgrounds, in the
+ * middle of the app's dark), and so of the opening's first frame (`web/js/intro.js`
+ * `launchLogo`), which must sit exactly where the launch screen left it. One size on every
+ * phone: points on the iPhone (its launch storyboard, `LaunchScreen.storyboard`, which
+ * restates it under `test/unit/config.test.js`), dp on Android (its launch screen draws the
+ * icon in the middle), and both are the web view's px. `scripts/helpers/app-assets.mjs`
+ * draws the images from it.
+ */
+export const LAUNCH_LOGO = 112;
+
+/**
  * The app's page in each store: the App Store page is the App Store Connect record's Apple ID
  * (it opens once a version is approved), Google Play's is the app id's. TestFlight's is the
  * public link of its "Friends" group (`scripts/helpers/app-store.mjs` puts every staging

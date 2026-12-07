@@ -1,29 +1,32 @@
 /**
  * The "New game" step between "Create game" and the lobby: the three ways most groups play
- * as cards in one choice (Classic, Blurred, Pixelated), a small "Custom" pill under them on
- * the right for everything else, and "Start game".
+ * as cards in one choice (Classic, Blurred, Pixelated), "Custom" under them for everything
+ * else, and "Start game".
  *
  * Mechanisms: shown while `session.setup` is on. It edits the settings this phone
  * remembers (`device.settings`): a preset replaces them all (`PRESETS`), "Custom" opens the
  * settings sheet (`views/sheets.js`) to fine-tune them, and "Start game" creates the room
  * with them. The host can still change everything in the lobby.
  *
- * Invariant: exactly one choice is highlighted (`aria-pressed`): a card while the settings
- * are exactly that preset (`presetOf`, dark gold with the yellow border), otherwise the
- * Custom pill (a yellow ring). The cards carry only an icon, a word and one line, so the
- * choice reads at a glance; Custom is not a fourth way to play but the door to the settings,
- * so it is small and in the second colour.
+ * Invariant: exactly one choice is highlighted (`aria-pressed`, dark gold with the yellow
+ * border): a card while the settings are exactly that preset (`presetOf`), otherwise Custom.
+ * The cards carry only an icon, a word and one line, so the choice reads at a glance. Custom
+ * is a row as wide as the cards and in their look, so it is plainly one of the choices and
+ * easy to find, but slimmer and without a line, with the chevron of what opens something: it
+ * is the door to the settings rather than a fourth way to play.
  */
 
 import { PRESETS, presetOf } from '../../shared/config.js';
 import { HELP_BUTTON, barTitle, esc, iconButton, topBar } from '../ui.js';
 
-/** A card of the choice: icon left, title and line right; dark gold with the yellow border (and title) while it is the one chosen. */
-const CARD = 'group grid grid-cols-[auto_1fr] items-center gap-x-3.5 rounded-3xl border-2 border-transparent bg-card p-4 text-left active:scale-98 aria-pressed:border-yellow aria-pressed:bg-picked';
+/** A choice's look: dark gold with the yellow border (and title) while it is the one chosen. */
+const CHOICE = 'group grid items-center gap-x-3.5 rounded-3xl border-2 border-transparent bg-card text-left active:scale-98 aria-pressed:border-yellow aria-pressed:bg-picked';
+/** A card of the choice: icon left, title and line right. */
+const CARD = `${CHOICE} grid-cols-[auto_1fr] p-4`;
 const ICON = 'row-span-2 text-6xl';
 const TITLE = 'font-display text-2xl font-extrabold group-aria-pressed:text-yellow';
-/** "Custom": the small orange pill (`pill`, styles/app.css) on the right; a yellow ring while the settings match no card. */
-const PILL = 'pill justify-self-end aria-pressed:ring-2 aria-pressed:ring-yellow';
+/** "Custom": icon, title and the chevron in one slimmer row; its icon as wide as the cards', so the titles line up. */
+const CUSTOM = `${CHOICE} grid-cols-[auto_1fr_auto] px-4 py-3`;
 
 export function newGameScreen({ device, session }) {
   const current = presetOf(device.settings);
@@ -39,7 +42,7 @@ export function newGameScreen({ device, session }) {
     parts: {
       presets: `${PRESETS.map((p) => `<button class="${CARD}" data-act="preset" data-v="${p.key}" aria-pressed="${current === p}">
           <span class="${ICON}">${p.icon}</span><b class="${TITLE}">${esc(p.label)}</b><small class="text-sm font-medium text-muted">${esc(p.text)}</small></button>`).join('')}
-        <button class="${PILL}" data-act="settings" aria-pressed="${!current}"><span aria-hidden="true">⚙️</span>Custom<span class="text-base leading-none" aria-hidden="true">›</span></button>`,
+        <button class="${CUSTOM}" data-act="settings" aria-pressed="${!current}"><span class="text-6xl leading-none" aria-hidden="true">⚙️</span><b class="${TITLE}">Custom</b><span class="text-4xl leading-none text-muted" aria-hidden="true">›</span></button>`,
       start: `<button class="btn bg-yellow text-dark" data-act="start" ${busy ? 'disabled' : ''}>Start game</button>`,
     },
   };

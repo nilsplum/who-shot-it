@@ -2,8 +2,13 @@
   "appId": "com.hivedone.whoshotit",
   "appName": "Who Shot It?",
   "webDir": "web",
+  "backgroundColor": "#100b07",
   "android": {
     "allowMixedContent": false
   },
-  "plugins": {}
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 5000
+    }
+  }
 }

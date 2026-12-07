@@ -13,11 +13,15 @@ cannot do. The server (`src/`, Cloudflare) is the same for both.
 | Permissions, invite links `whoshotit://join/<CODE>`, portrait only | `AndroidManifest.xml` | `Info.plist` |
 | Privacy manifest | (none on Android) | `PrivacyInfo.xcprivacy` |
 | Version (from `package.json`) and build number (its environment's, `buildNumber`) | `android/app/build.gradle`, the number passed in by `./scripts/release-apps.sh` | both passed in by `./scripts/release-apps.sh` |
-| Icons and launch screens | drawn from `web/icons/icon.svg` by `scripts/helpers/app-assets.mjs` | same |
+| Icons and launch screens (the logo `LAUNCH_LOGO` wide on the app's dark) | drawn from `web/icons/icon.svg` by `scripts/helpers/app-assets.mjs`; the launch screen in `res/values/styles.xml` | same; the launch screen is `LaunchScreen.storyboard` |
 
 Official plugins: `@capacitor/app` (invite links, Android back button, resume),
-`@capacitor/haptics` (the app's seven vibrations, `buzz` in `web/js/phone.js`) and
-`@capacitor/share` (share sheet). The page reaches every plugin as
+`@capacitor/haptics` (the app's seven vibrations, `buzz` in `web/js/phone.js`),
+`@capacitor/share` (share sheet) and `@capacitor/splash-screen` (keeps the launch screen
+until the opening's first frame is ready, `hideLaunchScreen` in `web/js/phone.js`; at most
+`launchShowDuration` in `capacitor.config.json`). `capacitor.config.json` also gives the
+web view the app's dark (`backgroundColor`, pinned by `test/unit/config.test.js`), so no
+white shows before the page. The page reaches every plugin as
 `window.Capacitor.Plugins.<name>` (`web/js/phone.js`). The page's scripts have no build
 step; only its stylesheet is built (`scripts/helpers/styles.sh`), which
 `./scripts/release-apps.sh` does before every copy of `web/` into the apps.

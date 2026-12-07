@@ -130,8 +130,9 @@ const corner = (place) => `<img class="absolute size-28 ${place}" src="/icons/ic
  * The opening, in its final frame (`web/js/intro.js` plays its story over it): the
  * viewfinder's four corners at the edges of the screen, and in it the name, WHO, SHOT and
  * IT in yellow with the logo's "?" sticker stuck on after IT, so it reads "Who Shot It?".
- * Also there, unseen in this frame: the logo's own "?" at the size and place of the launch
- * screen's logo (the story's first frame) and the shutter's white flash. The whole of it is
+ * Also there, unseen in this frame: the logo's own "?" at the place of the launch screen's
+ * logo, at its size (`--launch`, which the story sets from `LAUNCH_LOGO` before its first
+ * frame), and the shutter's white flash. The whole of it is
  * one button: a tap skips it (`data-act="intro"`); once it fades it lets taps through to the
  * app (`data-ending`). The corners are listed top left, top right, bottom right, bottom left
  * (`intro.js` reads them in that order).
@@ -146,7 +147,7 @@ export const introScreen = {
         <span class="flex items-center justify-center"><span class="block" data-cell="word">It</span><img class="-my-[0.24em] -ml-[0.36em] size-[1.4em]" src="/icons/icon.svg#sticker" alt="" data-cell="sticker"></span>
       </span>
     </span></span>
-    <img class="absolute top-1/2 left-1/2 size-[12vmax] -translate-1/2 opacity-0" src="/icons/icon.svg#sticker" alt="" data-cell="logo-sticker">
+    <img class="absolute top-1/2 left-1/2 size-(--launch) -translate-1/2 opacity-0" src="/icons/icon.svg#sticker" alt="" data-cell="logo-sticker">
     <span class="pointer-events-none absolute inset-0 bg-white opacity-0" data-cell="flash"></span>
   </button>`,
   parts: {},

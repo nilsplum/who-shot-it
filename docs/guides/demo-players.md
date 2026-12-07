@@ -56,7 +56,7 @@ including reporting a photo and removing a player. What worked:
    that build from TestFlight, so the terms screen shows: it appears only at the first start
    after installing.
 2. Start the screen recording (Control Center, the round button), then open the app from
-   the home screen and let its opening play (the game's name, about two seconds).
+   the home screen and let its opening play (the game's name, about four seconds).
 3. Accept the terms, enter a name, **Create game**, keep **Classic**, **Start game**.
 4. Start the test players with the code (above). Keep recording; waiting time can be cut.
 5. Block one of them (tap the name, **Block**): App Review looks for a way to block players.

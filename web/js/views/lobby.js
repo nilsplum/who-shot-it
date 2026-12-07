@@ -35,8 +35,8 @@
  * tile itself does ("How to play" says it in one line). Holding a photo shows it big
  * (`main.js`, hold to look). "No →" slides the set out to the right while the new one comes in
  * from the left and snaps in place (`photos.leaving`); the first set of a game fades in.
- * "Yes" makes the player ready at once: the set stays with a big "✓ Ready" and a small orange
- * "Change" (`pill`) while its photos go in
+ * "Yes" makes the player ready at once: the set stays with a big "✓ Ready" and an underlined
+ * orange "Change" (`ASIDE`) while its photos go in
  * the background (`session.sending`; if the group waits for them, the start's film leader
  * fills its ring as they come in, `views/overlays.js`). Every wait shows itself: "Picking
  * photos…" under a spinner before the first set, and the set dimmed under a spinner while
@@ -59,7 +59,7 @@
 import { SETTINGS, normalizeSettings } from '../../shared/config.js';
 import { NUDGE, bulgeRows, startsWith } from '../nudge.js';
 import { photos } from '../photos.js';
-import { HELP_BUTTON, LEAVE_BUTTON, OFFLINE_LOOK, SPINNER, avatar, colourOf, esc, photoWay, removable, sidewaysRow, topBar } from '../ui.js';
+import { ARROW, HELP_BUTTON, LEAVE_BUTTON, OFFLINE_LOOK, SPINNER, avatar, colourOf, esc, photoWay, removable, sidewaysRow, topBar } from '../ui.js';
 
 const label = (key, value) => {
   const setting = SETTINGS.find((s) => s.key === key);
@@ -153,8 +153,15 @@ function card(icon, title, body) {
 /** A quiet line on that card. */
 const line = (text) => `<small class="mt-1 block text-sm text-muted">${text}</small>`;
 
-/** The question a wary player has, as a small button on the card: it opens the "Why all photos?" sheet. */
-const WHY = '<button class="pill mx-auto mt-3" data-act="whyphotos">Why all photos?</button>';
+/**
+ * A step aside from the main way, in the second colour: orange words, underlined, so they read
+ * at once as something to tap, yet stay quieter than the big buttons ("Why all photos?" on the
+ * photo card, "Change" under "✓ Ready"). A quiet text button (`link`) with its colour and line.
+ */
+const ASIDE = 'link font-bold text-orange underline decoration-2 underline-offset-4';
+
+/** The question a wary player has, on the card: it opens the "Why all photos?" sheet. */
+const WHY = `<button class="${ASIDE} mt-3" data-act="whyphotos">Why all photos?</button>`;
 
 /**
  * START, stamped onto the Yes of the player whose Yes would start the game: dark, extra bold,
@@ -166,16 +173,16 @@ const WHY = '<button class="pill mx-auto mt-3" data-act="whyphotos">Why all phot
 const START = '<span class="inline-block -rotate-8 animate-stamp rounded-md border-2 border-dark px-1.5 py-px font-display text-xs leading-none font-extrabold tracking-wider motion-reduce:animate-none" data-cell="start">START</span>';
 
 /**
- * Yes (green) and "No →" (orange, a new set). The last player's Yes carries START next to
- * the word, the pair centred, so "Yes" moves a little to the left; its accessible name says
- * what it does.
+ * Yes (green) and "No →" (orange, a new set; its arrow drawn, `ui.ARROW`, so it looks the same
+ * on every phone). The last player's Yes carries START next to the word, the pair centred, so
+ * "Yes" moves a little to the left; its accessible name says what it does.
  */
 function actions(view) {
   const off = photos.rolling ? 'disabled' : '';
   const yes = startsWith(view, true)
     ? `<button class="btn flex items-center justify-center gap-2 bg-green text-dark" data-act="yes" data-start aria-label="Yes, start the game" ${off}>Yes${START}</button>`
     : `<button class="btn bg-green text-dark" data-act="yes" ${off}>Yes</button>`;
-  return `<div class="mt-3.5 grid grid-cols-2 gap-2.5">${yes}<button class="btn bg-orange text-dark" data-act="no" aria-label="No, other photos" ${off}>No →</button></div>`;
+  return `<div class="mt-3.5 grid grid-cols-2 gap-2.5">${yes}<button class="btn flex items-center justify-center gap-1.5 bg-orange text-dark" data-act="no" aria-label="No, other photos" ${off}>No${ARROW}</button></div>`;
 }
 
 /** The player's photo area as its five parts: `{ title, pick, note, actions, links }` (empty ones are ''). */
@@ -183,8 +190,8 @@ function mine(c) {
   const { view, session } = c;
   const me = view.me;
   const parts = { title: '', pick: '', note: '', actions: '', links: '' };
-  // "✓ Ready" big, so it reads across the table; "Change" a small step aside (`pill`).
-  const ready = '<div class="mt-3.5 text-center font-display text-3xl font-extrabold text-green short:mt-2 short:text-2xl">✓ Ready</div><button class="pill mx-auto mt-2" data-act="unready">Change</button>';
+  // "✓ Ready" big, so it reads across the table; "Change" a step aside (`ASIDE`).
+  const ready = `<div class="mt-3.5 text-center font-display text-3xl font-extrabold text-green short:mt-2 short:text-2xl">✓ Ready</div><button class="${ASIDE} mt-0.5" data-act="unready">Change</button>`;
   // Ready from the moment "Yes" is tapped: the photos go in the background (`session.sending`).
   if (me.ready || session.sending) {
     const count = me.photoCount || (session.sending ? session.sending.count : 0);
