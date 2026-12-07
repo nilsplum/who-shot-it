@@ -19,10 +19,15 @@ What only the operator can do, and what is worth knowing, kept up to date with e
   a streak's tower climbs from a light tap to double hits within five blocks.
 - The opening (commit 7): every start of the app, WHO SHOT IT ? grows out of the launch
   screen's logo; a tap skips it.
+- Version 1.0.13 (commit 8): the What's New (also TestFlight's "What to Test"), the store
+  screenshots drawn again from the new look, and a last pass over the docs.
 
 **To do by hand**
 - After the last commit: merge into `main`, then the staging release, on the operator's go
   (section 4, Releasing).
+- On a real iPhone (TestFlight) and an Android phone: the strength of the vibrations (a
+  browser cannot feel them), and the opening right after the launch screen (the iPhone's
+  should continue it without a jump).
 
 ## 1. What the operator asked for (verbatim)
 
@@ -330,7 +335,11 @@ in full (leaderboards 5.48 to 5.51 s).
 (`scripts/helpers/store-images.mjs`), README and docs (a last pass over every changed claim),
 this plan's handoff.
 
-Status: planned.
+Status: done (7 December 2026). The version is 1.0.13 in `package.json`, the lock file and
+`APP.version`. The legal page and the privacy labels need no change: nothing new is stored,
+sent or deleted, and the answer count shows the others less than before (the legal page's
+"see your answers" stays true at the reveal). The demo-players guide lets the opening play at
+the start of the App Review video.
 
 ## 7. Decision log
 

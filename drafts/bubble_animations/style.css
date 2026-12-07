@@ -179,7 +179,7 @@
   background: repeating-conic-gradient(color-mix(in srgb, var(--color-yellow) 45%, transparent) 0deg 6deg, transparent 6deg 20deg);
   mask: radial-gradient(circle closest-side, transparent 36%, var(--color-dark) 54%, transparent 98%);
 }
-/* Comic lettering: white, fat, outlined in the dark blue all round, with a short dark extrusion. */
+/* Comic lettering: white, fat, outlined in the near-black all round, with a short dark extrusion. */
 @utility comic-text {
   font-family: var(--font-display);
   font-weight: 800;
