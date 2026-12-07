@@ -31,13 +31,15 @@ import { esc } from '/js/ui.js';
 /** The phones to try a screen on, smallest first: the sizes the app's layout tests use. */
 const PHONES = [['360x640', 'Small Android'], ['375x667', 'iPhone SE'], ['393x852', 'iPhone 15']];
 
-/** The app's vibrations (`HAPTICS` in web/js/phone.js) in words, and how hard the phone jolts for each. */
+/** The app's vibrations (`HAPTICS` in web/js/phone.js) in words, how hard the phone jolts for each, and the ms before a second jolt. */
 const FELT = {
   tap: { words: 'light tap', px: 1.5 },
-  yes: { words: 'firm pulse', px: 2.5 },
-  no: { words: 'two firm pulses', px: 2.5, twice: true },
+  firm: { words: 'firm pulse', px: 2.5 },
+  yes: { words: 'heavy hit', px: 5 },
+  no: { words: 'two heavy hits', px: 5, twice: 150 },
   count: { words: 'buzz', px: 2.5, long: true },
   land: { words: 'heavy thud', px: 5 },
+  peak: { words: 'double hit', px: 6, twice: 90 },
 };
 
 /** The phone's frame around its screen, in px (`border-6`). */
@@ -179,13 +181,13 @@ fit();
 // The current draft's tab in view, when the top bar scrolls sideways on a narrow window.
 document.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
-/** The phone jolts like the vibration would feel: once, twice (`no`) or as a short rattle (`count`). */
+/** The phone jolts like the vibration would feel: once, twice `twice` ms apart (`no`, `peak`) or as a short rattle (`count`). */
 function feel(el, { px, twice, long }) {
   const jolt = long
     ? [...Array(6)].map((_, i) => ({ transform: `translate(${i % 2 ? px : -px}px, ${(i % 3) - 1}px)` })).concat({ transform: 'none' })
     : [{ transform: `translate(${-px}px, ${px / 2}px)` }, { transform: `translate(${px}px, ${-px / 2}px)` }, { transform: 'none' }];
   el.animate(jolt, { duration: long ? 140 : 90 });
-  if (twice) setTimeout(() => el.animate(jolt, { duration: 90 }), 150);
+  if (twice) setTimeout(() => el.animate(jolt, { duration: 90 }), twice);
 }
 
 addEventListener('message', (e) => {

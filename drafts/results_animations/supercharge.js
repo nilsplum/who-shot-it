@@ -23,7 +23,7 @@ import { buzz, centre, finale, flash, freeze, light, rays, reveal, shake, sparkl
 
 /** Per place: how long it charges, how hard it trembles, the stand-still, how far its shockwave goes, its sparks, the release felt. */
 const CHARGE = {
-  3: { ms: 1500, tremble: 3, stop: 80, wave: 120, sparks: 30, felt: 'yes', px: 0, grow: 0 },
+  3: { ms: 1500, tremble: 3, stop: 80, wave: 120, sparks: 30, felt: 'firm', px: 0, grow: 0 },
   2: { ms: 2200, tremble: 4.5, stop: 120, wave: 190, sparks: 50, felt: 'land', px: 4, grow: 0.1 },
   1: { ms: 3600, tremble: 7, stop: 520, wave: 0, sparks: 110, felt: 'land', px: 10, grow: 0.55 },
 };

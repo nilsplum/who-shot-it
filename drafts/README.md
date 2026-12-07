@@ -36,7 +36,8 @@ Ctrl+C stops it. It checks Node, the dependencies and that there is a draft firs
 - Nothing plays by itself: opened, after a choice or after a change, every phone shows its
   screen's final state, so a page with several phones never starts them all at once.
 - A browser cannot vibrate: when a screen plays one of the app's vibrations, its phone jolts
-  and names it beside its Play (light tap, firm pulse, two firm pulses, buzz, heavy thud).
+  and names it beside its Play (light tap, firm pulse, heavy hit, two heavy hits, buzz, heavy
+  thud, double hit).
 
 ## A draft
 
@@ -52,8 +53,8 @@ A folder `drafts/<name>/`, its name in lower case (letters, digits, underscores)
 A screen can use:
 - `/kit/screen.js`: `options` (this frame's `frame` and every control's value, as strings),
   `play` (Play started this frame and Reduce Motion is off: play the story; otherwise
-  show the final state), `reduceMotion`, `buzz(kind)` (the app's `tap`, `yes`, `no`,
-  `count`, `land`) and `wait(ms)`.
+  show the final state), `reduceMotion`, `buzz(kind)` (the app's `tap`, `firm`, `yes`, `no`,
+  `count`, `land`, `peak`) and `wait(ms)`.
 - The app's own modules at the app's paths, the real ones: `/js/ui.js`, `/js/views/*.js`,
   `/js/render.js`, `/shared/config.js`. A draft shows what the app would.
 - Every class and theme value of the app, and every Tailwind class the draft writes

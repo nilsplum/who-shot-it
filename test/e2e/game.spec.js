@@ -183,9 +183,9 @@ test('friends play a full game and start another one', async ({ browser }) => {
   await expect(cover).toBeVisible();
   expect(await styleOf(host, '#cover > div', 'backgroundColor')).toMatch(/^rgb\(\d+, \d+, \d+\)$/);
 
-  // What the host felt: each number of the 3-2-1, then a light tap as the first photo appears.
+  // What the host felt: each number of the 3-2-1, then a heavy thud as the first photo appears.
   await expect(guests[1].getByText('1 / 5', { exact: true })).toBeVisible();
-  await expect.poll(() => host.evaluate(() => window.felt)).toEqual(['120 ms', '120 ms', '120 ms', 'LIGHT']);
+  await expect.poll(() => host.evaluate(() => window.felt)).toEqual(['120 ms', '120 ms', '120 ms', 'HEAVY']);
 
   // Round 1 is flagged: the others stop seeing the photo and wait, the flagger sees the
   // countdown to its deletion. Cancel brings it back; flagged again, Delete deletes it for
@@ -203,6 +203,16 @@ test('friends play a full game and start another one', async ({ browser }) => {
   await guests[1].getByRole('button', { name: 'Delete photo' }).click();
   const bar = host.locator('#tbar');
   for (let round = 2; round <= 5; round++) {
+    if (round === 4) {
+      // The host's phone notes the vibration felt the moment FINAL ROUND lands (the screen
+      // around it gets `data-go`).
+      await host.evaluate(() => {
+        window.landed = [];
+        new MutationObserver((changes) => {
+          for (const c of changes) if (c.target.querySelector('[data-cell="final"]')) window.landed.push(window.felt.at(-1));
+        }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-go'] });
+      });
+    }
     if (round === 5) {
       // From the last photo on, the host's phone notes each podium place as its orb bursts
       // (it loses `data-covered`), with the vibration felt at that moment.
@@ -213,19 +223,21 @@ test('friends play a full game and start another one', async ({ browser }) => {
         }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-covered'] });
       });
     }
+    let feltBefore = 0;
     for (const page of everyone) {
       await expect(page.getByText(`${round} / 5`, { exact: true })).toBeVisible();
       // The time to answer has the warm look.
       if (page === host) await expect(bar).toHaveAttribute('data-kind', 'answer');
+      if (page === host) feltBefore = await host.evaluate(() => window.felt.length);
       await page.locator('[data-act="answer"]').first().click();
     }
     for (const page of everyone) await expect(page.locator('[aria-label$=": their photo"]')).toHaveCount(1);
     // Everyone answered: the time to look at the answer has the cool look on the reveal (the
     // leaderboard has no timer bar). The reveal plays step by step (web/js/reveal.js): the
-    // host felt the verdict as their card popped (one firm pulse right, two wrong), then the
-    // reactions came.
+    // host felt the verdict as their card popped (one heavy hit right, two wrong), the first
+    // thing felt since they answered, then the reactions came.
     await expect(bar).toHaveAttribute('data-kind', 'look');
-    await expect.poll(() => host.evaluate(() => window.felt.at(-1))).toBe('MEDIUM');
+    await expect.poll(() => host.evaluate((n) => window.felt[n], feltBefore)).toBe('HEAVY');
     await expect(host.locator('[data-after]')).toHaveAttribute('data-go', '');
     if (round === 2) {
       // The leaderboard after the reveal: everyone ranked, with this round's pick.
@@ -284,14 +296,15 @@ test('friends play a full game and start another one', async ({ browser }) => {
       await expect(host.getByText('FINAL ROUND', { exact: true })).toBeVisible();
       await expect(host.getByText('Results are hidden')).toBeVisible();
       await expect(host.locator('[data-part="board"] [data-rank]')).toHaveCount(0);
-      await expect.poll(() => host.evaluate(() => window.felt.at(-1))).toBe('HEAVY');
+      await expect.poll(() => host.evaluate(() => window.landed)).toEqual(['HEAVY']);
     }
   }
 
   const podium = (page) => page.getByRole('list', { name: 'Podium' }).getByRole('listitem');
   for (const page of everyone) await expect(podium(page)).toHaveCount(3);
   // The podium charges up place by place: third bursts out first (a firm pulse), then second
-  // and the winner (each a heavy thud), and only then does "Play again" appear.
+  // and the winner (each a heavy thud, the winner's followed by the fireworks), and only then
+  // does "Play again" appear.
   await expect(host.getByRole('button', { name: 'Play again' })).toBeVisible();
   expect(await host.evaluate(() => window.revealed)).toEqual([['3', 'MEDIUM'], ['2', 'HEAVY'], ['1', 'HEAVY']]);
   // A group's first game asks for no rating, however close (the store's window waits for its
@@ -674,8 +687,8 @@ test('choosing photos: a tap swaps one and shows the swaps left (✕ at none), a
   await tiles.nth(0).click();
   await expect.poll(() => first.evaluate((el) => el.isConnected)).toBe(false);
   await expect(nope).toHaveCount(1);
-  // Felt: a light tap for each swap, two firm pulses for each refusal.
-  await expect.poll(() => phone.evaluate(() => window.felt)).toEqual([...Array(LIMITS.swapsPerSet).fill('LIGHT'), 'MEDIUM', 'MEDIUM', 'MEDIUM', 'MEDIUM']);
+  // Felt: a light tap for each swap, two heavy hits for each refusal.
+  await expect.poll(() => phone.evaluate(() => window.felt)).toEqual([...Array(LIMITS.swapsPerSet).fill('LIGHT'), 'HEAVY', 'HEAVY', 'HEAVY', 'HEAVY']);
   // Holding a photo shows it big until the finger lifts (anywhere); it swaps nothing.
   const box = await tiles.nth(1).boundingBox();
   await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

@@ -120,7 +120,7 @@ async function sharpen(sc, place) {
   f.name.textContent = place.player.name;
   jolt(f.tile, 1.2);
   sparkle(f.at, place.tone, place.n === 3 ? 26 : 44, 90);
-  buzz(place.n === 3 ? 'yes' : 'land');
+  buzz(place.n === 3 ? 'firm' : 'land');
   if (place.n === 2) shake(sc.screen, 4);
   await wait(380);
   f.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });

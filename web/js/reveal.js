@@ -5,7 +5,7 @@
  * Then, when I was wrong, my card turns red with its ✗ and shakes. Then my own card pops in
  * my result's colour: right, a ring of green light and green sparks, gold coins spraying out
  * of it, a soft flash, and my points rising off it; wrong, a ring of red light, red sparks
- * and "Wrong" rising off it. The verdict is felt with the pop: one firm pulse right, two for
+ * and "Wrong" rising off it. The verdict is felt with the pop: one heavy hit right, two for
  * anything else (also without an answer, when there is no card of mine to pop). Then the
  * reactions come. When my right answer earned a streak bonus, my points do not rise off my
  * card: they stay, and the story of my streak is told with them (`streak.js`); until then my

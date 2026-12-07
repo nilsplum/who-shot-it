@@ -14,7 +14,7 @@
  * faster and faster, while sparks rush into it (sparks.js `inflow`), it trembles harder
  * with every jump and the light taps come quicker. Full, it draws in for a moment, then
  * bursts: a ring of light, a spray of sparks, the player pops out (`data-go`), the block
- * glows, the screen jolts, a thud. The winner's orb also grows and cracks while the edges of
+ * glows, the screen jolts, a thud (a firm pulse for third place, a heavy one for second and the winner). The winner's orb also grows and cracks while the edges of
  * the screen darken, and its burst adds a white flash and the fireworks, each of whose bangs
  * is felt as a light tap as it bursts, to the last one; then the facts, the ranking and "Play
  * again" fade in (`data-ended`).
@@ -46,7 +46,7 @@ const PODIUM = {
   darken: 255,
   ended: 1360,
   places: {
-    3: { ms: 1275, jumps: 4, squeeze: 70, tremble: 3, wave: 120, sparks: 26, felt: 'yes', jolt: 0, grow: 0, after: 550 },
+    3: { ms: 1275, jumps: 4, squeeze: 70, tremble: 3, wave: 120, sparks: 26, felt: 'firm', jolt: 0, grow: 0, after: 550 },
     2: { ms: 1870, jumps: 5, squeeze: 100, tremble: 4.5, wave: 190, sparks: 42, felt: 'land', jolt: 4, grow: 0.1, after: 720 },
     1: { ms: 3060, jumps: 5, squeeze: 160, tremble: 7, wave: 0, sparks: 90, felt: 'land', jolt: 10, grow: 0.55, after: 0 },
   },

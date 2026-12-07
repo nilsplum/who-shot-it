@@ -50,7 +50,7 @@ export async function pulse(screen) {
   await time.at(START);
 
   // The release: the round begins, the number swells away, and the wave opens the screen.
-  buzz('yes');
+  buzz('land');
   beginRound();
   digits.animate([{ scale: 0.9, opacity: 1 }, { scale: 1.8, opacity: 0 }], { duration: 300, easing: EASE.out, fill: 'forwards' });
   light.animate([{ scale: 0.9 }, { scale: 2.4, opacity: 0 }], { duration: 420, easing: EASE.out, fill: 'forwards' });

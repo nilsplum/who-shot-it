@@ -43,8 +43,8 @@ export const dramaOf = (k) => Math.min(1, 0.15 + 0.17 * (k - 2));
  * louder than the one before, so a long streak feels crazy high.
  */
 const TIERS = [
-  { from: 2, tint: 'yellow', fill: 'bg-yellow', ink: 'text-dark', onWhite: 'text-orange', band: 'border-yellow', sparks: 16, shake: 2, flash: 0, felt: 'yes' },
-  { from: 4, tint: 'orange', fill: 'bg-orange', ink: 'text-dark', onWhite: 'text-orange', band: 'border-orange', sparks: 24, shake: 4, flash: 0, felt: 'yes' },
+  { from: 2, tint: 'yellow', fill: 'bg-yellow', ink: 'text-dark', onWhite: 'text-orange', band: 'border-yellow', sparks: 16, shake: 2, flash: 0, felt: 'firm' },
+  { from: 4, tint: 'orange', fill: 'bg-orange', ink: 'text-dark', onWhite: 'text-orange', band: 'border-orange', sparks: 24, shake: 4, flash: 0, felt: 'firm' },
   { from: 7, tint: 'ember', fill: 'bg-ember', ink: 'text-dark', onWhite: 'text-ember', band: 'border-ember', sparks: 34, shake: 6, flash: 0.14, felt: 'land' },
   { from: 10, tint: 'p0', fill: 'bg-p0', ink: 'text-dark', onWhite: 'text-p0', band: 'border-p0', sparks: 46, shake: 8, flash: 0.22, felt: 'land' },
   { from: 15, tint: 'p8', fill: 'bg-p8', ink: 'text-dark', onWhite: 'text-p8', band: 'border-p8', sparks: 60, shake: 10, flash: 0.3, felt: 'land' },

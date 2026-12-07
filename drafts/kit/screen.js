@@ -13,7 +13,7 @@
  * the reload after a change), so nothing here keeps state between runs. It plays its story
  * only when `play` says so: opened, after a choice or after a change it shows its final
  * state, the way the app shows a screen with Reduce Motion. The vibrations are the app's
- * five (`HAPTICS` in web/js/phone.js), so what a draft plays can move into the app as it is.
+ * seven (`HAPTICS` in web/js/phone.js), so what a draft plays can move into the app as it is.
  */
 
 /** The page's choices for this frame, as strings: `frame`, the draft's own controls, `phone`, `reduce`, `play`. */
@@ -29,8 +29,9 @@ export const reduceMotion = options.reduce === '1' || matchMedia('(prefers-reduc
 export const play = options.play === '1' && !reduceMotion;
 
 /**
- * Plays one of the app's vibrations: `tap` (a light tap), `yes` (one firm pulse), `no`
- * (two firm pulses), `count` (a short buzz), `land` (a heavy thud).
+ * Plays one of the app's vibrations: `tap` (a light tap), `firm` (a firm pulse), `yes` (a
+ * heavy hit), `no` (two heavy hits), `count` (a short buzz), `land` (a heavy thud), `peak`
+ * (the double hit).
  */
 export function buzz(kind) {
   parent.postMessage({ draft: 'buzz', kind }, location.origin);

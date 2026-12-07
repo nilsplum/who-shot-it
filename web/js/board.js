@@ -253,7 +253,7 @@ export async function playBoard(screen, buzz) {
     const { flights, gone } = medalMoves(rows);
     let landed = false;
     const arrivals = flights.map(({ to, from }) => fly(screen, from, to, alive).then((ok) => {
-      if (ok && !landed) buzz('yes');
+      if (ok && !landed) buzz('firm');
       landed = landed || ok;
     }));
     for (const r of gone) r.old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MEDAL.hop }).finished.then(() => r.old.remove());

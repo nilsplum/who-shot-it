@@ -52,7 +52,7 @@ export async function leader(screen) {
   }
   await time.at(START);
   // One white frame, and the cut.
-  buzz('yes');
+  buzz('land');
   beginRound();
   c.remove();
   const white = make(document.body, '<i class="pointer-events-none fixed inset-0 z-50 bg-white"></i>');

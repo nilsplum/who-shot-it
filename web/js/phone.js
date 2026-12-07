@@ -136,22 +136,36 @@ export function askForRating() {
 // ---------- Vibration ----------
 
 /**
- * The app's vibrations: five, each with one meaning wherever it is felt, so a player learns
+ * The app's vibrations: seven, each with one meaning wherever it is felt, so a player learns
  * them without looking (and someone who cannot see the screen well feels them). Nothing else
  * vibrates. Each is a list of steps: an impact of a strength the Haptics plugin knows, a
  * vibration of `ms` (felt longer than an impact), or a pause before the next step.
+ *
+ * Short and strong rather than long and soft: everything but the 3-2-1 is an impact. Where a
+ * story builds (my streak's tower, the podium), the strength climbs with it (tap, firm,
+ * heavy, then the double hit) and the strongest is kept for its climax. `yes` and `land` feel
+ * the same but mean different things, so each can change without the other.
+ *
+ * On Android the plugin plays an impact as a short vibration (a heavy one 60 ms), and a new
+ * one cuts off the one still running: two hits need more than 60 ms between their starts to
+ * be felt as two there. So the double hit is 90 ms apart (still quick) and two hits for "no"
+ * 150 ms (slower, so the two never feel alike).
  */
 const HAPTICS = {
-  /** A light tap: a new photo appears, a photo is swapped, a tick of a podium place's charge, each bang of the winner's fireworks, the first blocks of my streak's tower. */
+  /** A light tap: a photo is swapped, an orb pops onto the podium or ticks as it charges, each bang of the winner's fireworks, the leaderboard's first coin, the first block of my streak's tower. */
   tap: [{ impact: 'LIGHT' }],
-  /** One firm pulse: my guess was right; third place bursts onto the podium (the podium's bursts grow: firm, then heavy); the middle blocks of my streak's tower (it grows the same way). */
-  yes: [{ impact: 'MEDIUM' }],
-  /** Two firm pulses: my guess was wrong (or I gave none), a swap was refused. */
-  no: [{ impact: 'MEDIUM' }, { pause: 150 }, { impact: 'MEDIUM' }],
+  /** A firm pulse: something arrives: third place bursts onto the podium, the leaderboard's medal lands, the second block of my streak's tower. */
+  firm: [{ impact: 'MEDIUM' }],
+  /** A heavy hit: my guess was right. */
+  yes: [{ impact: 'HEAVY' }],
+  /** Two heavy hits: my guess was wrong (or I gave none), a swap was refused. */
+  no: [{ impact: 'HEAVY' }, { pause: 150 }, { impact: 'HEAVY' }],
   /** A longer buzz: each number of the 3-2-1; the winner's orb, full, just before it bursts. */
   count: [{ ms: 120 }],
-  /** A heavy thud: second place or the winner bursts onto the podium, FINAL ROUND lands, a long streak's blocks and my streak's bonus arriving in my points. */
+  /** A heavy thud: a new photo appears for everyone, second place or the winner bursts onto the podium, FINAL ROUND lands, the third and fourth blocks of my streak's tower. */
   land: [{ impact: 'HEAVY' }],
+  /** The double hit, the strongest: my streak's tower from its fifth block on, and its bonus arriving in my points. */
+  peak: [{ impact: 'HEAVY' }, { pause: 90 }, { impact: 'HEAVY' }],
 };
 
 /** Plays one of the vibrations (`HAPTICS`); nothing without the plugin (the website, the browser tests). */

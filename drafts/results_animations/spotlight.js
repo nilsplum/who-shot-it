@@ -193,7 +193,7 @@ export async function spotlight(sc) {
     if (!third) await freeze(90);
     await leap(spots[place.player.id], place, lamp, third ? 70 : 90);
     placed.add(place.player.id);
-    land(sc, place, third ? { felt: 'yes' } : { felt: 'land', px: 4, sparks: 45 });
+    land(sc, place, third ? { felt: 'firm' } : { felt: 'land', px: 4, sparks: 45 });
     tween(400, (k) => (lamp.r = 56 + 6 * k));
     await wait(third ? 700 : 900);
   }

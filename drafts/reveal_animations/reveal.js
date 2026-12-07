@@ -4,8 +4,8 @@
  * green with its ✓ stamped on. Then, when I was wrong, my card turns red with its ✗ stamped
  * on and shakes. Then my own card pops with my result. Right (my card is the owner's): a
  * ring of green light and green sparks, gold coins spray out of it, my points rise off it,
- * one firm pulse. Wrong: a ring of red light and red sparks, and "Wrong" rises off it in
- * red, two pulses. Without an answer there is no card of mine: only the owner's turns green.
+ * one heavy hit. Wrong: a ring of red light and red sparks, and "Wrong" rises off it in
+ * red, two heavy hits. Without an answer there is no card of mine: only the owner's turns green.
  *
  * Mechanisms: views.js paints the reveal in its final state; this holds the result back
  * (`data-playing` on the screen) and lets each card go (`data-go`), which plays its

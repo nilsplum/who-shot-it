@@ -107,7 +107,7 @@ async function steal(old, final) {
   final.setAttribute('data-go', '');
   ring({ x: b.x, y: b.y, from: 8, to: 60, life: 0.45, width: 6, tint, strength: 0.9 });
   sparkle(b, tint, 12, 45);
-  buzz('yes');
+  buzz('firm');
 }
 
 export async function board(screen) {

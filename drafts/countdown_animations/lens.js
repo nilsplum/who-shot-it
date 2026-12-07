@@ -96,7 +96,7 @@ export async function lens(screen) {
 
   // The click: the round begins. Behind the shut iris the cover opens as wide as the window;
   // the light blooms, the iris opens onto the photo, and the opening grows to the whole screen.
-  buzz('yes');
+  buzz('land');
   beginRound();
   shown.remove();
   const lensR = LENS.window * (1 + LENS.grow * 2);

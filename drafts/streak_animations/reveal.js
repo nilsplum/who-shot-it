@@ -152,7 +152,7 @@ export async function playReveal(screen, g) {
         spray(hit, tint, 4 + Math.round(28 * d), 60 + 60 * d);
         if (d > 0.3) jolt([screen, top], 0.5 + 6 * d);
         if (d > 0.6) flash(0.06 + 0.2 * d, 240);
-        buzz(d < 0.35 ? 'tap' : d < 0.8 ? 'yes' : 'land');
+        buzz(d < 0.35 ? 'tap' : d < 0.8 ? 'firm' : 'land');
       }
       await wait(260);
       if (!alive()) return;

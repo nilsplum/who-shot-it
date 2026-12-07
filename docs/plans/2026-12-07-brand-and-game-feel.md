@@ -15,6 +15,8 @@ What only the operator can do, and what is worth knowing, kept up to date with e
 - The emoji pause (commit 4): the leaderboard's last second is quiet; the host's Next starts it.
 - New game and the lobby (commit 5): Classic, Blurred, Pixelated and the Custom pill, 10 swaps,
   a big Ready with a small Change.
+- Stronger, shorter vibrations (commit 6): a new photo is a heavy thud, the verdict heavier,
+  a streak's tower climbs from a light tap to double hits within five blocks.
 
 **To do by hand**
 - After the last commit: merge into `main`, then the staging release, on the operator's go
@@ -186,6 +188,17 @@ climbs light, medium, heavy within its first three blocks (before: six) and goes
 single heavy hit with double hits from the fifth block; the bonus arriving is the peak.
 Everything stays an impact (a few milliseconds), never a long buzz.
 
+Note (7 December 2026, while building commit 6): three changes to the table above.
+- **`peak` is 90 ms apart, not 45:** on Android, Capacitor's Haptics plays an impact as a
+  short vibration (a heavy one 60 ms, `HapticsImpactType.java` in the pinned 8.0.2) and a new
+  one cuts off the one still running, so two hits 45 ms apart would be one ~105 ms buzz there,
+  close to the 3-2-1's. 90 ms leaves a gap on both phones and is still quick.
+- **`no` keeps its 150 ms, with heavy hits:** at 110 ms it would feel almost like `peak` on
+  Android; 150 ms stays clearly slower, and is what players know already.
+- **`yes` is only "my guess was right":** third place and the leaderboard's medal take the new
+  `firm` (as before), so the podium still builds (firm, heavy, heavy with the fireworks) and
+  each kind keeps one meaning.
+
 ### The opening
 
 Every cold start of the app (not the website, not a return from the background): the launch
@@ -280,7 +293,13 @@ New game caption no longer names zoom. `./scripts/test.sh` passes.
 lands), `web/js/reveal.js`, `web/js/podium.js`, `web/js/board.js`, `web/js/sparks.js` (the
 kinds they use), `drafts/kit` (the names of the vibrations), docs/apps.md, tests.
 
-Status: planned.
+Status: done (7 December 2026), with the three changes noted under section 3, Vibrations.
+The drafts use the kinds with the app's meanings too (a first photo is `land`, third place
+and the medal `firm`), so a draft still plays what the app would. The browser tests check
+the verdict as the first thing felt after answering, and FINAL ROUND at the moment it lands
+(a new photo is a heavy thud now, so "the last thing felt" no longer proves either).
+`./scripts/test.sh` passes; nothing native changed, but the strength is only felt on a
+real phone (TestFlight).
 
 ### Commit 7: the opening: WHO SHOT IT ? in the viewfinder
 
@@ -342,3 +361,6 @@ Status: planned.
   `test/unit/config.test.js`.
 - **A phone that remembered Tricky** (Mix, 15 s) now shows Custom chosen with those settings:
   nothing is lost, and one tap on a card picks a new way.
+- **Seven vibrations, each one meaning:** `yes` and `land` feel the same (a heavy hit) but
+  say different things, so either can change alone. The new photo is heavy, not firm: it is
+  the moment to be quick, and the operator asked for it especially.

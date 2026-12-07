@@ -82,7 +82,7 @@ export async function timer(screen) {
   await time.at(START - SHUTTER.close);
   await swing(true, SHUTTER.close, EASE.in);
   await time.at(START);
-  buzz('yes');
+  buzz('land');
   beginRound();
   // The number is behind the shut shutter now; gone, it cannot show through the fading cover.
   digits.remove();

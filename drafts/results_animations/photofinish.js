@@ -76,7 +76,7 @@ export async function photofinish(sc) {
         } else if (place.n !== 1) {
           lane.el.setAttribute('data-placed', '');
           stamps.push(stamp(lane, place));
-          buzz(place.n === 3 ? 'yes' : 'land');
+          buzz(place.n === 3 ? 'firm' : 'land');
           if (place.n === 2) shake(sc.screen, 4);
         }
       }

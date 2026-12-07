@@ -29,9 +29,9 @@ test('the story of every streak fits the reveal, which is longer only from a str
   }
 });
 
-test('the tower comes faster and is felt stronger as it grows: light taps, firm pulses, heavy thuds', () => {
-  expect([2, 3, 4, 5, 6, 9].map(blockFeel)).toEqual(['tap', 'tap', 'yes', 'yes', 'land', 'land']);
-  const strength = { tap: 1, yes: 2, land: 3 };
+test('the tower comes faster and is felt stronger as it grows: a light tap, a firm pulse, heavy thuds, then double hits', () => {
+  expect([2, 3, 4, 5, 6, 9].map(blockFeel)).toEqual(['tap', 'firm', 'land', 'land', 'peak', 'peak']);
+  const strength = { tap: 1, firm: 2, land: 3, peak: 4 };
   for (const n of [2, 3, 5, 7, 12]) {
     const blocks = blocksFor(n);
     // A block for every number from 2 on (the cap's, then the streak's own).

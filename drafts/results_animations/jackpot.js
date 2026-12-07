@@ -169,7 +169,7 @@ export async function jackpot(sc) {
   const third = byPlace(3);
   if (third) {
     await stop(third, third.place.player, 1500, 3);
-    await settle(sc, third, { felt: 'yes' });
+    await settle(sc, third, { felt: 'firm' });
     await wait(500);
   }
   const second = byPlace(2);

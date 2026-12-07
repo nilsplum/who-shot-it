@@ -3,7 +3,7 @@
  * chosen from (leader.js). The app's own cover (views/overlays.js `startScreen`, its film
  * leader) painted with the app's painter from the time left, and kept on the clock and cut
  * to the photo by the app's own web/js/countdown.js, as main.js `paintStart` does; each new
- * number is felt (`count`), the first photo as a light tap (main.js `moments`). Before the
+ * number is felt (`count`), the first photo as a heavy thud (main.js `moments`). Before the
  * numbers, during the lead, the leader loads as in the app (its hand turning, its ring
  * filling, here over the lead's 0.3 s instead of with the group's photos). This frame
  * paints on every frame, so each number comes on its second by itself (the app's paint
@@ -30,7 +30,7 @@ export function inApp() {
       paint(null);
       beginRound();
       cut();
-      buzz('tap');
+      buzz('land');
       return;
     }
     if (t < LEAD) paint(startScreen(view, null, t / LEAD));

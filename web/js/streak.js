@@ -7,9 +7,10 @@
  * one before, like a drumroll speeding up, and shows what that number adds (+100, "MAX" once
  * the bonus is capped). The moment a block hits the tower (`IMPACT`), the bonus counts up in a
  * colour that warms with the streak, a ring of light goes out, and it is felt, stronger as the
- * tower grows (`blockFeel`: light taps, then firm pulses, then heavy thuds). When the tower is
- * done, the bonus slides into my points, which count up with a pop, a ring of light, a few
- * coins and a heavy thud; the badge, which showed my streak before this round from the
+ * tower grows (`blockFeel`: a light tap, a firm pulse, heavy thuds, then double hits, so the
+ * tension climbs within the first blocks). When the tower is done, the bonus slides into my
+ * points, which count up with a pop, a ring of light, a few coins and a double hit, the
+ * story's strongest; the badge, which showed my streak before this round from the
  * reveal's first frame (`showStreak`), changes to the new number. Then the total pulses once
  * and fades out where it stands.
  *
@@ -55,8 +56,12 @@ const IMPACT = 0.72;
  * every 0.27 s at the end, the landing included). The last pause also serves any later block.
  */
 const GAPS = [80, 170, 125, 90, 65, 50];
-/** How a block is felt by its number: light taps for the first ones, firm pulses, heavy thuds for a long streak (phone.js HAPTICS). */
-const FEELS = [{ upTo: 3, kind: 'tap' }, { upTo: 5, kind: 'yes' }, { upTo: Infinity, kind: 'land' }];
+/**
+ * How a block is felt by its number (the first block is number 2; phone.js HAPTICS): a light
+ * tap, a firm pulse, two heavy thuds, then a double hit for every block of a long streak.
+ * The strength climbs as fast as the pauses shrink, so the tower is felt like a drumroll.
+ */
+const FEELS = [{ upTo: 2, kind: 'tap' }, { upTo: 3, kind: 'firm' }, { upTo: 5, kind: 'land' }, { upTo: Infinity, kind: 'peak' }];
 /** The story's other times (ms): my points settling, the beat after the last block, the tower being swallowed, the bonus sliding into my points, their count, the total's stay and its fade. */
 const SETTLE = 280;
 const BEAT = 160;
@@ -189,8 +194,8 @@ function tower(grp, u, room, label) {
  * Tells my streak's story over `screen`, the reveal just painted in its final state, from the
  * pop of my card (`at`, `box`: its middle and its box). `base` is my points without the
  * streak, `bonus` what the streak earned, `streak` how long it is (2 or more, `bonus` above 0);
- * `buzz` (phone.js) makes each block's hit (`blockFeel`) and the bonus's arrival (a heavy
- * thud) felt. The badge shows my streak before this round until the bonus arrives
+ * `buzz` (phone.js) makes each block's hit (`blockFeel`) and the bonus's arrival (the double
+ * hit) felt. The badge shows my streak before this round until the bonus arrives
  * (`showStreak`, set by `reveal.js` from the reveal's first frame).
  */
 export async function playStreak(screen, { at, box, base, bonus, streak }, buzz) {
@@ -294,7 +299,7 @@ export async function playStreak(screen, { at, box, base, bonus, streak }, buzz)
     spray(there, tint, 6 + 4 * look.level, 75);
     coins(there, 80, 8 + 3 * look.level);
     if (look.level >= 3) flash(0.08, 240);
-    buzz('land');
+    buzz('peak');
     if (slot) {
       slot.innerHTML = streakBadge(streak);
       slot.firstElementChild.animate([{ scale: 1.5 }, { scale: 1 }], { duration: 400, easing: EASE.bounce });

@@ -267,7 +267,7 @@ function startBoard() {
 /**
  * The reveal's story, once per round (`session.shown`): `reveal.js` plays it over the round's
  * screen just painted in its final state (`views/game.js`), in the same task as the paint,
- * and makes the verdict felt as my card pops: one firm pulse for a right guess, two for
+ * and makes the verdict felt as my card pops: one heavy hit for a right guess, two for
  * anything else (the room's own results, never the optimistic pick). My streak and what it
  * earned come from the same results (a room that does not send them tells no streak). With Reduce Motion the
  * result simply stays and the verdict is felt at once; a reveal already shown (a repaint, a
@@ -610,13 +610,13 @@ function onMessage(msg) {
 }
 
 /**
- * What the phone feels when the room moves on, once per round: a light tap when a new photo
- * appears for everyone (`show` starts). Only a change between two views counts, so a
+ * What the phone feels when the room moves on, once per round: a heavy thud when a new photo
+ * appears for everyone (`show` starts), the moment to be quick. Only a change between two views counts, so a
  * repaint never vibrates. (The reveal's verdict is felt with its story, `startReveal`.)
  */
 function moments(previous, v) {
   const round = (x, phase) => (x && x.phase === phase && x.round ? x.round.n : null);
-  if (round(v, 'show') && round(previous, 'show') !== round(v, 'show')) buzz('tap');
+  if (round(v, 'show') && round(previous, 'show') !== round(v, 'show')) buzz('land');
 }
 
 // ---------- Photos ----------
