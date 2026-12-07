@@ -46,40 +46,38 @@
 @theme static {
   --color-*: initial;
 
-  /* The two main colours: the dark blue the whole app sits on (also the text on yellow,
-     green and white), and the yellow that marks what matters: "Shot It?", the game code, a
-     choice, the scores, links. */
-  --color-navy: #15121f;
-  --color-yellow: #ffd23f;
+  /* The two main colours: the near-black brown the whole app sits on, flat (no gradient
+     behind any screen), also the text on every coloured button and on white; and the yellow
+     that marks what matters: "Shot It?", the game code, the main button of a screen, a
+     choice, the scores. */
+  --color-dark: #100b07;
+  --color-yellow: #ffb500;
 
-  /* Dark blue surfaces on the page, deepest first. */
-  --color-stage: #0b0912; /* behind a photo, the photo held big, the dimmed backdrop (at 70%) */
-  --color-sheet: #1d1830; /* bottom sheets */
-  --color-card: #221d33; /* cards, rows, chips */
-  --color-raised: #2c2643; /* buttons, fields, segments, the timer's track */
-  --color-line: #383151; /* thin borders, the spinner's track */
-  --color-picked: #3a3256; /* a chosen card, under its yellow border */
-  --color-glow-violet: #3a1c4a; /* the two soft lights in the page's background */
-  --color-glow-blue: #12324b;
+  /* Surfaces on the page, deepest first: the same warm brown, a step lighter each. */
+  --color-stage: #070503; /* behind a photo, the photo held big, the dimmed backdrop (at 70%) */
+  --color-sheet: #1c140e; /* bottom sheets */
+  --color-card: #221a13; /* cards, rows, chips */
+  --color-raised: #30251d; /* buttons, fields, segments, the timer's track */
+  --color-line: #3b3027; /* thin borders, the spinner's track */
+  --color-picked: #4e3507; /* a chosen card, under its yellow border: a dark gold */
 
-  /* Text and lines on the dark blue. */
-  --color-ink: #f7f3ff; /* text */
-  --color-muted: #9d93b8; /* quiet text and icons */
-  --color-hint: #6f6690; /* placeholders */
-  --color-line-strong: #5a5080; /* dashed lines: the lobby's photo card, a player the game waits for (pill, avatar ring) */
+  /* Text and lines on the dark. */
+  --color-ink: #f7f3ea; /* text */
+  --color-muted: #b6a898; /* quiet text and icons; with `hint`, the reveal's quiet timer */
+  --color-hint: #827568; /* placeholders */
+  --color-line-strong: #63554a; /* dashed lines: the lobby's photo card, a player the game waits for (pill, avatar ring) */
   --color-white: #fff;
 
-  /* Signals. */
-  --color-coral: #ff5a5f; /* the main action of a screen */
-  --color-green: #3ddc97; /* yes, ready, right */
-  --color-green-dark: #1f3a31; /* behind the right card */
-  --color-lilac: #c996ff; /* "No →" in the lobby, with dark blue text, next to the green Yes */
-  --color-red: #ff6b6f; /* wrong, leaving and deleting, no swaps left, a player who is offline */
-  --color-red-dark: #40222b; /* behind a wrong pick, behind a player who is offline */
-  --color-warning: #33241f; /* the "Reconnecting…" banner */
-  --color-warning-ink: #ffcfa8;
-  --color-blue: #5b8cff; /* the timer while everyone looks at the answer (the reveal), to violet */
-  --color-violet: #a66bff;
+  /* After the yellow, two warmer colours, each with its own job, and the signals. Red is
+     kept for what is wrong or final, so a red mark always means "wrong" or "careful". */
+  --color-orange: #ef7f16; /* the second colour: "No →", Join, Change, Custom (on its own tint, `bg-orange/15`) */
+  --color-ember: #dc5905; /* heat and hurry: the answer timer running out, a hot streak (7 and up) */
+  --color-red: #ff392d; /* wrong, no answer, leaving and deleting, blocking, no swaps left, a player who is offline */
+  --color-red-dark: #4a1a14; /* behind a wrong pick, behind a player who is offline */
+  --color-green: #91df7f; /* yes, ready, right, points won */
+  --color-green-dark: #20341b; /* behind the right card and the points won */
+  --color-warning: #3f2313; /* the "Reconnecting…" banner, in the ember's shade */
+  --color-warning-ink: #f6c6a0;
   --color-silver: #cfd6e6; /* the podium's second and third place (first is yellow) */
   --color-bronze: #e0a070;
 
@@ -102,12 +100,12 @@
 /*
  * The colour of the player an element belongs to: `--player` on the element (set by
  * `web/js/ui.js` to one of the player colours) as `border-player` and `bg-player`, and as
- * `bg-player-fill`, the player's colour mixed into the dark blue (inside an avatar).
+ * `bg-player-fill`, the player's colour mixed into the dark (inside an avatar).
  * `inline`, so it resolves on the element that sets `--player`.
  */
 @theme inline {
   --color-player: var(--player);
-  --color-player-fill: color-mix(in srgb, var(--player) 30%, var(--color-navy));
+  --color-player-fill: color-mix(in srgb, var(--player) 30%, var(--color-dark));
 }
 
 @theme {
@@ -223,7 +221,7 @@
   /* A red glow swells around the element and fades again; it moves nothing, so nothing jumps. */
   @keyframes beacon { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-red) 45%, transparent); } }
   /* Only the glow moves, never the button, so it stays easy to hit (and its press, `active:scale-98`, works). */
-  @keyframes breathe { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-coral) 35%, transparent); } }
+  @keyframes breathe { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-yellow) 35%, transparent); } }
 }
 
 /*
@@ -277,7 +275,7 @@
     html { font-size: 125%; }
   }
   body {
-    @apply bg-page;
+    @apply bg-dark;
     min-height: 100dvh;
     color: var(--color-ink);
     font: 600 var(--text-base) / normal var(--font-sans);
@@ -287,17 +285,6 @@
   /* Players' photos are for looking only: a long press on a photo, or on anything held to
      show one (`data-hold`, main.js), opens no "Save to Photos" menu and selects nothing. */
   img, canvas, [data-hold] { -webkit-touch-callout: none; user-select: none; -webkit-user-drag: none; }
-}
-
-/*
- * The page's background: the dark blue with its two soft lights, defined once. The body
- * carries it, and so does whatever covers the whole page as a screen of its own (the start's
- * film leader, from its loading to the 1).
- */
-@utility bg-page {
-  background: radial-gradient(800px 500px at 0% -10%, var(--color-glow-violet), transparent 60%),
-    radial-gradient(700px 450px at 110% 0%, var(--color-glow-blue), transparent 55%), var(--color-navy);
-  background-attachment: fixed;
 }
 
 /*
@@ -358,7 +345,7 @@
   margin: -6px 0 0 -6px;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle at 35% 35%, var(--color-white), var(--color-yellow) 45%, var(--color-p6));
+  background: radial-gradient(circle at 35% 35%, var(--color-white), var(--color-yellow) 45%, var(--color-orange));
   box-shadow: 0 0 10px color-mix(in srgb, var(--color-yellow) 80%, transparent);
 }
 /*
@@ -408,7 +395,7 @@
 
 /* The numbers over the photo: legible on any picture, wrapped in layers of dark that fade out far from the digits. */
 @utility streak-points {
-  text-shadow: 0 0.04em 0 var(--color-navy), 0 0 0.1em var(--color-navy), 0 0 0.22em var(--color-navy), 0 0 0.45em color-mix(in srgb, var(--color-stage) 95%, transparent), 0 0.08em 0.7em color-mix(in srgb, var(--color-stage) 90%, transparent);
+  text-shadow: 0 0.04em 0 var(--color-dark), 0 0 0.1em var(--color-dark), 0 0 0.22em var(--color-dark), 0 0 0.45em color-mix(in srgb, var(--color-stage) 95%, transparent), 0 0.08em 0.7em color-mix(in srgb, var(--color-stage) 90%, transparent);
 }
 /* The bonus: the colour of its tier, which `--tone` sets and the story changes as the streak warms up. */
 @utility streak-bonus {
@@ -420,7 +407,7 @@
 }
 /* A block of the streak's tower stands on a darker edge, like a thing with a thickness. */
 @utility streak-edge {
-  box-shadow: 0 0.2rem 0 color-mix(in srgb, var(--color-navy) 45%, transparent), 0 0.5rem 1rem color-mix(in srgb, var(--color-stage) 60%, transparent);
+  box-shadow: 0 0.2rem 0 color-mix(in srgb, var(--color-dark) 45%, transparent), 0 0.5rem 1rem color-mix(in srgb, var(--color-stage) 60%, transparent);
 }
 
 /*
@@ -497,22 +484,22 @@
  */
 @utility nudge-bubble {
   --light: color-mix(in srgb, var(--player) 62%, var(--color-white));
-  --tail: color-mix(in srgb, var(--player) 80%, var(--color-navy));
+  --tail: color-mix(in srgb, var(--player) 80%, var(--color-dark));
   position: relative;
-  border: 0.19rem solid var(--color-navy);
+  border: 0.19rem solid var(--color-dark);
   border-radius: 1.75rem;
   background: linear-gradient(180deg, var(--light) 0%, var(--player) 55%, var(--tail) 100%);
-  box-shadow: 0.25rem 0.3rem 0 var(--color-navy), 0 1rem 2rem color-mix(in srgb, var(--color-stage) 55%, transparent);
+  box-shadow: 0.25rem 0.3rem 0 var(--color-dark), 0 1rem 2rem color-mix(in srgb, var(--color-stage) 55%, transparent);
 }
 /* A small bubble: a pill in its player's colour (its tails leave edges of that colour), a thinner outline and shadow, finer dots. */
 @utility nudge-call {
   --tail: var(--player);
   --dot: 0.3rem;
   position: relative;
-  border: 0.15rem solid var(--color-navy);
+  border: 0.15rem solid var(--color-dark);
   border-radius: 9999px;
   background: var(--player);
-  box-shadow: 0.16rem 0.2rem 0 var(--color-navy);
+  box-shadow: 0.16rem 0.2rem 0 var(--color-dark);
 }
 /* Pop-art dots: a halftone in a deeper shade of the bubble's own colour, densest at its lower right (away from the light), gone before its middle. */
 @utility nudge-dots {
@@ -520,9 +507,9 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--player) 50%, var(--color-navy)) 30%, transparent 34%);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--player) 50%, var(--color-dark)) 30%, transparent 34%);
   background-size: var(--dot, 0.42rem) var(--dot, 0.42rem);
-  mask: radial-gradient(120% 140% at 100% 100%, var(--color-navy) 15%, transparent 60%);
+  mask: radial-gradient(120% 140% at 100% 100%, var(--color-dark) 15%, transparent 60%);
 }
 /* The gleam at the big bubble's top left. */
 @utility nudge-gleam {
@@ -540,17 +527,17 @@
 @utility nudge-tail {
   overflow: visible;
   & > :first-child { fill: var(--tail); }
-  & > :last-child { fill: none; stroke: var(--color-navy); stroke-width: 3; stroke-linejoin: round; }
+  & > :last-child { fill: none; stroke: var(--color-dark); stroke-width: 3; stroke-linejoin: round; }
 }
 /* The rays behind the big bubble, in the yellow, fading out at both ends. */
 @utility nudge-rays {
   border-radius: 9999px;
   background: repeating-conic-gradient(color-mix(in srgb, var(--color-yellow) 45%, transparent) 0deg 6deg, transparent 6deg 20deg);
-  mask: radial-gradient(circle closest-side, transparent 36%, var(--color-navy) 54%, transparent 98%);
+  mask: radial-gradient(circle closest-side, transparent 36%, var(--color-dark) 54%, transparent 98%);
 }
 /*
  * Comic lettering: white, fattened by an outline in its own colour (`--fat`), outlined in the
- * dark blue all round and standing out with a short dark extrusion (`--letter-shadow`). Both
+ * dark all round and standing out with a short dark extrusion (`--letter-shadow`). Both
  * are set here but drawn by each letter (`bulge`), measured in that letter's own size, so a
  * bigger letter gets a thicker outline.
  */
@@ -560,9 +547,9 @@
   letter-spacing: 0.035em;
   color: var(--color-white);
   --fat: 0.04em;
-  --letter-shadow: 0.06em 0 0 var(--color-navy), -0.06em 0 0 var(--color-navy), 0 0.06em 0 var(--color-navy), 0 -0.06em 0 var(--color-navy),
-    0.045em 0.045em 0 var(--color-navy), -0.045em 0.045em 0 var(--color-navy), 0.045em -0.045em 0 var(--color-navy), -0.045em -0.045em 0 var(--color-navy),
-    0.07em 0.09em 0 var(--color-navy), 0.1em 0.13em 0 var(--color-navy);
+  --letter-shadow: 0.06em 0 0 var(--color-dark), -0.06em 0 0 var(--color-dark), 0 0.06em 0 var(--color-dark), 0 -0.06em 0 var(--color-dark),
+    0.045em 0.045em 0 var(--color-dark), -0.045em 0.045em 0 var(--color-dark), 0.045em -0.045em 0 var(--color-dark), -0.045em -0.045em 0 var(--color-dark),
+    0.07em 0.09em 0 var(--color-dark), 0.1em 0.13em 0 var(--color-dark);
 }
 /*
  * A letter of the bubble, sized by its place in its row ("ss SS ss": `--k`, web/js/nudge.js
@@ -598,7 +585,7 @@
 
 /*
  * The three pieces nearly every screen repeats. Each is one element whose colour or
- * size a utility next to it may change (`btn bg-coral text-white`, `screen h-dvh`):
+ * size a utility next to it may change (`btn bg-yellow text-dark`, `screen h-dvh`):
  * utilities always win over these. Pieces made of several elements are built in
  * `web/js/ui.js` instead.
  */

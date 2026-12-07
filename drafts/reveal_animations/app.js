@@ -25,7 +25,7 @@ function photo() {
   const dot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c('p0')}"/>`;
   const leaf = (x, y, turn) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="5" fill="${c('green')}" transform="rotate(${turn} ${x} ${y})"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
-    <rect width="300" height="400" fill="${c('glow-violet')}"/>
+    <rect width="300" height="400" fill="${c('sheet')}"/>
     <circle cx="40" cy="40" r="150" fill="${c('white')}" opacity="0.05"/>
     <circle cx="150" cy="205" r="128" fill="${c('line-strong')}"/>
     <circle cx="150" cy="205" r="120" fill="${c('white')}"/>

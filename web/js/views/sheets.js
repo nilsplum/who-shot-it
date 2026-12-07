@@ -44,13 +44,13 @@ function settingsBody(c) {
   const s = shownSettings(c);
   const rows = SETTINGS.map((d) => {
     const options = d.options.map(([v, label]) =>
-      `<button class="flex-1 rounded-xl bg-raised px-1 py-2.75 text-sm text-muted aria-pressed:bg-yellow aria-pressed:text-navy disabled:not-aria-pressed:opacity-50" data-act="set" data-k="${d.key}" data-v="${esc(JSON.stringify(v))}" aria-pressed="${s[d.key] === v}" ${editable ? '' : 'disabled'}>${esc(label)}</button>`).join('');
+      `<button class="flex-1 rounded-xl bg-raised px-1 py-2.75 text-sm text-muted aria-pressed:bg-yellow aria-pressed:text-dark disabled:not-aria-pressed:opacity-50" data-act="set" data-k="${d.key}" data-v="${esc(JSON.stringify(v))}" aria-pressed="${s[d.key] === v}" ${editable ? '' : 'disabled'}>${esc(label)}</button>`).join('');
     const open = c.session.helpKey === d.key;
     const ask = d.help ? `<button class="size-5.5 rounded-full border-[1.5px] border-line text-xs leading-none font-extrabold text-muted aria-expanded:border-yellow aria-expanded:text-yellow" data-act="explain" data-v="${d.key}" aria-label="What does ${esc(d.label)} mean?" aria-expanded="${open}">?</button>` : '';
     const help = open ? `<ul class="mt-2 space-y-1 rounded-xl bg-card px-3 py-2.5 text-xs leading-snug font-medium text-muted">${d.help.map(([which, line]) => `<li><b class="font-bold text-ink">${esc(which)}:</b> ${esc(line)}</li>`).join('')}</ul>` : '';
     return `<div class="mb-3.5"><div class="mb-1.5 flex items-center gap-2 text-xs text-muted">${esc(d.label)}${ask}</div><div class="flex gap-1.5">${options}</div>${help}</div>`;
   }).join('');
-  return { list: rows, footer: '<button class="btn bg-green text-navy" data-act="close">Done</button>' };
+  return { list: rows, footer: '<button class="btn bg-green text-dark" data-act="close">Done</button>' };
 }
 
 /**
@@ -74,7 +74,7 @@ function helpBody(c) {
     ['🤔', 'A photo pops up: tap whose it is. Fast and right scores more.'],
     ['🗑️', 'Each photo is deleted right after its round.'],
   ])}
-  <button class="btn bg-coral text-white" data-act="close">Got it</button>
+  <button class="btn bg-yellow text-dark" data-act="close">Got it</button>
   ${rateLink(c.rateLink)}
   <div class="link underline">${legalLink()}</div>`;
 }
@@ -91,7 +91,7 @@ export const inviteLink = (code) => serverUrl(`/${code}`);
 function inviteBody({ view }) {
   return `<div class="mx-auto mb-3.5 w-[min(15rem,70vw)] rounded-2xl bg-white p-2.5 *:h-auto *:w-full">${qrSvg(inviteLink(view.code))}</div>
     <div class="mb-4 text-center font-display text-6xl font-extrabold tracking-[.25em] text-yellow">${esc(view.code)}</div>
-    <button class="btn bg-coral text-white" data-act="share">Share invite</button>`;
+    <button class="btn bg-yellow text-dark" data-act="share">Share invite</button>`;
 }
 
 /**
@@ -103,10 +103,10 @@ function inviteBody({ view }) {
  */
 const START = `${title('Is everyone here?')}
   ${text('Anyone who joins later plays without photos.')}
-  ${buttons('<button class="btn bg-green text-navy" data-act="yesstart">Yes, start</button>', '<button class="btn" data-act="close">No, wait</button>')}`;
+  ${buttons('<button class="btn bg-green text-dark" data-act="yesstart">Yes, start</button>', '<button class="btn" data-act="close">No, wait</button>')}`;
 
 const LEAVE = `${title('Leave the game?')}
-  ${buttons('<button class="btn bg-red text-white" data-act="leavenow">Leave</button>', '<button class="btn" data-act="close">Stay</button>')}`;
+  ${buttons('<button class="btn bg-red text-dark" data-act="leavenow">Leave</button>', '<button class="btn" data-act="close">Stay</button>')}`;
 
 /**
  * The flagged photo: Delete deletes it for everyone, Cancel lets the round go on. Under
@@ -117,7 +117,7 @@ function reportBody({ flagLeft }) {
   const seconds = Math.ceil((flagLeft ?? TIMING.flagMs) / 1000);
   return `${title('Report this photo?')}
   ${text('Everyone waits while you decide.')}
-  ${buttons(`<button class="btn bg-red text-white" data-act="reportnow">Delete photo<small class="mt-0.5 block text-xs font-semibold text-white/75">Automatic deletion in ${seconds} s</small></button>`, '<button class="btn" data-act="close">Cancel</button>')}`;
+  ${buttons(`<button class="btn bg-red text-dark" data-act="reportnow">Delete photo<small class="mt-0.5 block text-xs font-semibold text-dark/70">Automatic deletion in ${seconds} s</small></button>`, '<button class="btn" data-act="close">Cancel</button>')}`;
 }
 
 /**
@@ -139,7 +139,7 @@ const choice = (act, look, label, line, lineLook) =>
 function removeBody({ view, session }) {
   const p = view.players.find((x) => x.id === session.target);
   if (!p || !canRemove(view, p)) return '';
-  const block = view.hostId === view.me.id ? choice('blocknow', 'bg-red text-white', 'Block', 'Can never join this game again', 'text-white/75') : '';
+  const block = view.hostId === view.me.id ? choice('blocknow', 'bg-red text-dark', 'Block', 'Can never join this game again', 'text-dark/70') : '';
   return `<div class="mb-2 flex justify-center">${avatar(p, 'xl', { offline: !p.connected })}</div>
     ${title(`Remove ${esc(p.name)}?`)}
     ${text(`${esc(p.name)}’s photos leave the game too.`)}
@@ -158,7 +158,7 @@ function removeBody({ view, session }) {
 const updateBody = ({ updateLink }) => `<div class="mb-1 text-center text-6xl leading-none">✨</div>
   ${title('Update to play')}
   ${text('It takes about a minute.')}
-  ${buttons(updateLink ? `<a class="btn bg-yellow text-navy" href="${esc(updateLink)}" target="_blank" rel="noopener">Update</a>` : '', '<button class="link" data-act="close">Not now</button>')}`;
+  ${buttons(updateLink ? `<a class="btn bg-yellow text-dark" href="${esc(updateLink)}" target="_blank" rel="noopener">Update</a>` : '', '<button class="link" data-act="close">Not now</button>')}`;
 
 /** `{ key, layout, parts }` for the open sheet, or null. */
 export function sheetScreen(c) {

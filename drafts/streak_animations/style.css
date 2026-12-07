@@ -15,7 +15,7 @@
 
 /* The numbers over the photo: legible on any picture, wrapped in layers of dark that fade out far from the digits. */
 @utility streak-points {
-  text-shadow: 0 0.04em 0 var(--color-navy), 0 0 0.1em var(--color-navy), 0 0 0.22em var(--color-navy), 0 0 0.45em color-mix(in srgb, var(--color-stage) 95%, transparent), 0 0.08em 0.7em color-mix(in srgb, var(--color-stage) 90%, transparent);
+  text-shadow: 0 0.04em 0 var(--color-dark), 0 0 0.1em var(--color-dark), 0 0 0.22em var(--color-dark), 0 0 0.45em color-mix(in srgb, var(--color-stage) 95%, transparent), 0 0.08em 0.7em color-mix(in srgb, var(--color-stage) 90%, transparent);
 }
 
 /* The bonus: the colour of its tier, which `--tone` sets and the story changes as the streak heats up. */
@@ -30,5 +30,5 @@
 
 /* A block of the tower stands on a darker edge, like a thing with a thickness. */
 @utility streak-edge {
-  box-shadow: 0 0.2rem 0 color-mix(in srgb, var(--color-navy) 45%, transparent), 0 0.5rem 1rem color-mix(in srgb, var(--color-stage) 60%, transparent);
+  box-shadow: 0 0.2rem 0 color-mix(in srgb, var(--color-dark) 45%, transparent), 0 0.5rem 1rem color-mix(in srgb, var(--color-stage) 60%, transparent);
 }

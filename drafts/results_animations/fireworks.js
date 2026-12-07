@@ -14,12 +14,12 @@
  * own thud belongs to the reveal before.
  *
  * Invariants: sizes are shares of the screen, so every phone sees the same show; colours
- * are the theme's (yellow, coral, green, blue, violet and the player colours).
+ * are the theme's (yellow, orange, ember, green and a few player colours).
  */
 import { buzz, wait } from '/kit/screen.js';
 import { colour, glow, ring, spark } from './fx.js';
 
-const TINTS = ['yellow', 'coral', 'green', 'blue', 'violet', 'p3', 'p4', 'p5', 'p6', 'p8', 'p10'];
+const TINTS = ['yellow', 'orange', 'ember', 'green', 'p0', 'p3', 'p5', 'p8', 'p10'];
 const between = (a, b) => a + Math.random() * (b - a);
 const anyTint = () => colour(TINTS[Math.floor(Math.random() * TINTS.length)]);
 

@@ -221,8 +221,14 @@ describe('values restated outside the config', () => {
 });
 
 describe('colours: styles/app.css is their one home', () => {
-  test('the page restates the dark blue as its theme colour', () => {
-    expect(indexHtml).toContain(`<meta name="theme-color" content="${colour('navy')}">`);
+  test('the page restates the dark background as its theme colour', () => {
+    expect(indexHtml).toContain(`<meta name="theme-color" content="${colour('dark')}">`);
+  });
+
+  test('the icon restates only theme colours: the yellow, the dark and the ink', () => {
+    const icon = texts['../../web/icons/icon.svg'];
+    const used = new Set(icon.match(/#[0-9a-fA-F]{6}\b/g).map((c) => c.toLowerCase()));
+    expect([...used].sort()).toEqual([colour('yellow'), colour('dark'), colour('ink')].sort());
   });
 
   test('the code and pages of the app and the drafts define no colour, they only name the theme colours', () => {

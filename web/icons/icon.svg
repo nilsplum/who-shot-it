@@ -1,14 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<!-- The app's icon and logo: friends' photos, the front one to guess. The one source of
-     the favicon, the logo in the app, both apps' icons and launch screens, and the store
-     graphics (scripts/helpers/app-assets.mjs). Android draws #bg and #mark as two layers.
-     A static file cannot read CSS, so it repeats the few colours it needs. -->
-<defs><linearGradient id="wsi-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6c4dff"/><stop offset="1" stop-color="#b388ff"/></linearGradient></defs>
-<rect id="bg" width="100" height="100" fill="url(#wsi-bg)"/>
+<!-- The app's icon and logo: a camera's viewfinder around a chunky "?" stuck on like a
+     sticker, a little askew. The one source of the favicon, the logo in the app, both apps'
+     icons and launch screens, and the store graphics (scripts/helpers/app-assets.mjs).
+     Two colourings of the same shapes (#frame and #q, drawn once):
+     - the icon (this view): on the yellow, the corners and the "?"'s edge and hard shadow
+       dark, the "?" cream. Android draws #bg and #mark as two layers.
+     - #logo (`icon.svg#logo`, a second view right of the first): for dark backgrounds (the
+       start screen, the launch screens), the corners yellow, the "?" dark with a white edge.
+     A static file cannot read CSS, so it repeats the few colours it needs (the theme in
+     styles/app.css: yellow, dark, ink). -->
+<defs>
+<path id="frame" d="M17 30V20q0-3 3-3h10M70 17h10q3 0 3 3v10M83 70v10q0 3-3 3H70M30 83H20q-3 0-3-3V70" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="q" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(9 50 52)"><path d="M38.5 39C38.5 27.5 61.5 26.5 61.5 39.5C61.5 48 51 49 50 57.5V60"/><path d="M50 72.5h0" transform="translate(50 72.5) scale(1.12) translate(-50 -72.5)"/></g>
+</defs>
+<rect id="bg" width="100" height="100" fill="#ffb500"/>
 <g id="mark">
-<g transform="rotate(-17 50 58)"><rect x="25" y="20" width="44" height="52" rx="3.5" fill="#fff"/><rect x="29" y="24" width="36" height="36" rx="2" fill="#4cc9f0"/></g>
-<g transform="rotate(15 50 58)"><rect x="31" y="20" width="44" height="52" rx="3.5" fill="#fff"/><rect x="35" y="24" width="36" height="36" rx="2" fill="#3ddc97"/></g>
-<rect x="28" y="24" width="44" height="52" rx="3.5" fill="#fff"/><rect x="32" y="28" width="36" height="36" rx="2" fill="#15121f"/>
-<path d="M43.5 40 a6.5 6.5 0 1 1 8.9 6 q-2.4 1.2 -2.4 4.1" fill="none" stroke="#ffd23f" stroke-width="4.4" stroke-linecap="round"/><circle cx="50" cy="56.8" r="2.7" fill="#ffd23f"/>
+<use href="#frame" stroke="#100b07"/>
+<use href="#q" x="2.6" y="3.2" stroke="#100b07" stroke-width="17"/>
+<use href="#q" stroke="#100b07" stroke-width="17"/>
+<use href="#q" stroke="#f7f3ea" stroke-width="9.5"/>
+</g>
+<view id="logo" viewBox="100 0 100 100"/>
+<g transform="translate(100 0)">
+<use href="#frame" stroke="#ffb500"/>
+<use href="#q" x="2.6" y="3.2" stroke="#f7f3ea" stroke-width="17"/>
+<use href="#q" stroke="#f7f3ea" stroke-width="17"/>
+<use href="#q" stroke="#100b07" stroke-width="9.5"/>
 </g>
 </svg>

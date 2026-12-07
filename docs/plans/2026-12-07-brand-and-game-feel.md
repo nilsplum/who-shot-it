@@ -8,7 +8,8 @@ Status: planned on 7 December 2026 on the branch `feat/brand-and-feel` (from `ma
 What only the operator can do, and what is worth knowing, kept up to date with every commit.
 
 **Done**
-- Nothing yet.
+- The warm colours and the sticker logo (commit 2): every screen, the icons and launch screens
+  of both apps, the store icons and the Android banner are drawn again and committed.
 
 **To do by hand**
 - After the last commit: merge into `main`, then the staging release, on the operator's go
@@ -229,7 +230,11 @@ logo; a flat Android banner; then run: the native icons, launch screens and stor
 `scripts/helpers/store-images.mjs` (a flat background), `drafts/` (the theme names),
 `test/unit/config.test.js`, AGENTS.md, README.
 
-Status: planned.
+Status: done (7 December 2026). `./scripts/test.sh` passes. Its first run failed once on
+the phone-speed limit for "No" (one of twenty at 284 ms, the limit is 250 ms, the others
+5 to 64 ms); the run after it passed with 114 ms at most. That is the test machine's noise,
+not this commit (it only changes colours and drops the page's fixed gradient, which makes
+painting cheaper).
 
 ### Commit 3: a fairer round: fixed answer cards, a count instead of names, removing on the leaderboard
 
@@ -290,6 +295,10 @@ Status: planned.
 - **`navy` becomes `dark`:** a name that says the role, so it stays true whatever the colour;
   the yellow keeps its name. `ember` is the dark orange (heat and hurry), `red` stays the
   name of the wrong and final colour.
+- **The streak's top tiers are player colours** (`p0`, a coral red, and `p8`, a pink), never
+  the signal red: a red badge would read as "wrong".
+- **The store screenshots and the Android banner are flat yellow with dark text**, like the
+  icon itself, so the store page, the icon and the app read as one brand.
 - **One logo file, two colourings:** the dark colouring is a second view of `icon.svg`, built
   from the same shapes, so the app, the launch screens and the icons can never drift apart.
 - **The count's field is new** (`answers`, a number), not the old `answered` with another

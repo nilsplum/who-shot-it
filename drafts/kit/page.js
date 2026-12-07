@@ -72,7 +72,7 @@ const segmented = (c) => `<div class="flex max-w-full min-w-0 items-center gap-2
 const toggle = (c) => {
   const on = chosen[c.key] === '1';
   return `<button class="group flex items-center gap-2 text-xs text-muted hover:text-ink" data-key="${esc(c.key)}" data-v="${on ? '0' : '1'}" aria-pressed="${on}">${esc(c.label)}
-    <span class="relative h-4.5 w-8 rounded-full bg-stage ring-1 ring-line transition-colors group-aria-pressed:bg-yellow"><i class="absolute top-0.5 left-0.5 size-3.5 rounded-full bg-muted transition-transform group-aria-pressed:translate-x-3.5 group-aria-pressed:bg-navy"></i></span></button>`;
+    <span class="relative h-4.5 w-8 rounded-full bg-stage ring-1 ring-line transition-colors group-aria-pressed:bg-yellow"><i class="absolute top-0.5 left-0.5 size-3.5 rounded-full bg-muted transition-transform group-aria-pressed:translate-x-3.5 group-aria-pressed:bg-dark"></i></span></button>`;
 };
 
 /** The viewer's choices that differ from their defaults, for the links to the other drafts. */
@@ -98,7 +98,7 @@ document.getElementById('page').innerHTML = `<header class="z-10 border-b border
   <div class="flex items-center gap-3 px-4 py-2">
     <img class="size-7 shrink-0 rounded-lg" src="/icons/icon.svg" alt="">
     <nav class="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]" aria-label="Drafts">${names.map(tab).join('')}</nav>
-    <button class="flex shrink-0 items-center gap-2 rounded-lg bg-coral px-3.5 py-1.5 text-sm font-bold whitespace-nowrap text-white hover:bg-coral/90 active:scale-97" data-play-all>▶ Play all<kbd class="hidden rounded bg-white/20 px-1.5 font-sans text-2xs sm:inline">R</kbd></button>
+    <button class="flex shrink-0 items-center gap-2 rounded-lg bg-yellow px-3.5 py-1.5 text-sm font-bold whitespace-nowrap text-dark hover:bg-yellow/90 active:scale-97" data-play-all>▶ Play all<kbd class="hidden rounded bg-dark/15 px-1.5 font-sans text-2xs sm:inline">R</kbd></button>
   </div>
   <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line px-4 py-2">
     ${DRAFT_CHOICES.map(segmented).join('')}

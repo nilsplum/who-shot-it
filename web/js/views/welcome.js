@@ -29,7 +29,7 @@ export function welcomeScreen() {
         ])}
         <p class="text-center text-xs leading-normal font-medium text-muted">By playing you agree to the ${link('/legal#terms', 'terms')}. How we handle your data: ${link('/legal#privacy', 'privacy')}.</p>
       </div>
-      <button class="btn bg-coral text-white" data-act="agree">I agree, let’s play</button>
+      <button class="btn bg-yellow text-dark" data-act="agree">I agree, let’s play</button>
     </div>`,
     parts: {},
   };

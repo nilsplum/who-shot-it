@@ -24,10 +24,10 @@ const BLOCKS = 4;
 const PITCH = 40;
 export const LAND = 260;
 /** A block's colour by its number, written out whole so Tailwind builds them. */
-const FILLS = ['bg-green', 'bg-yellow', 'bg-p6', 'bg-coral', 'bg-p8', 'bg-violet'];
+const FILLS = ['bg-green', 'bg-yellow', 'bg-orange', 'bg-ember', 'bg-p0', 'bg-p8'];
 
 /** A block for the number `k`: the number and what it adds ("MAX" when nothing), a crown when the bonus has reached its cap. */
-const block = (k) => `<div class="absolute -mt-9 -ml-14 flex h-9 w-28 items-center justify-between rounded-xl ${FILLS[(k - 2) % FILLS.length]} px-3 font-display font-extrabold text-navy streak-edge"><span class="text-2xl leading-none">${k}</span><span class="text-xl leading-none tabular-nums">${stepOf(k) ? `+${stepOf(k)}` : 'MAX'}</span>${capped(k) ? '<i class="absolute -top-3.5 right-2 text-base leading-none not-italic" aria-hidden="true">👑</i>' : ''}</div>`;
+const block = (k) => `<div class="absolute -mt-9 -ml-14 flex h-9 w-28 items-center justify-between rounded-xl ${FILLS[(k - 2) % FILLS.length]} px-3 font-display font-extrabold text-dark streak-edge"><span class="text-2xl leading-none">${k}</span><span class="text-xl leading-none tabular-nums">${stepOf(k) ? `+${stepOf(k)}` : 'MAX'}</span>${capped(k) ? '<i class="absolute -top-3.5 right-2 text-base leading-none not-italic" aria-hidden="true">👑</i>' : ''}</div>`;
 
 /** A tower in `grp`, drawn at `u` of its size, with `room` (in its own units) of photo above its foot. */
 export function tower({ grp, u, room }) {

@@ -43,7 +43,7 @@ function place(p, { n, block }) {
   const cover = `<div class="absolute inset-x-0 top-0 hidden justify-items-center in-data-covered:grid" aria-hidden="true"><span class="grid size-13 place-items-center rounded-full border-2 border-dashed border-line-strong text-3xl font-extrabold text-muted data-tense:animate-tense motion-reduce:animate-none" data-cell="cover">?</span></div>`;
   const who = `<div class="relative in-data-covered:invisible ${pop} motion-reduce:animate-none" data-cell="who">${avatar(p, 'xl', { extra: 'mb-1.5' })}<div class="truncate text-sm">${esc(p.name)}</div><div class="mt-0.5 mb-1.5 text-xs text-yellow">${p.score}</div>${confetti}</div>`;
   return `<li class="relative max-w-30 flex-1 text-center" data-place="${n}">${cover}${who}
-    <div class="grid place-items-center rounded-t-xl rounded-b-sm font-display text-4xl font-extrabold text-navy ${block}">${n}</div></li>`;
+    <div class="grid place-items-center rounded-t-xl rounded-b-sm font-display text-4xl font-extrabold text-dark ${block}">${n}</div></li>`;
 }
 
 export function endScreen({ view }, reactions) {
@@ -73,7 +73,7 @@ export function endScreen({ view }, reactions) {
     </div>`,
     parts: {
       results,
-      again: `<button class="btn bg-coral text-white ${AFTER}" data-act="again"${view.phase === 'end' ? '' : ' data-next="1"'}>Play again</button>`,
+      again: `<button class="btn bg-yellow text-dark ${AFTER}" data-act="again"${view.phase === 'end' ? '' : ' data-next="1"'}>Play again</button>`,
     },
   };
 }

@@ -38,9 +38,9 @@ export function homeScreen(c) {
   const { device, session } = c;
   const invite = session.invite;
   const actions = invite
-    ? `<button class="btn bg-coral text-white" data-act="join">Join ${esc(invite)}</button>`
-    : `<button class="btn bg-coral text-white" data-act="create">Create game</button>
-       <div class="flex gap-2.5"><input class="${FIELD} text-center font-display text-3xl font-extrabold tracking-[.35em] uppercase" type="text" id="code" maxlength="${LIMITS.codeLength}" placeholder="CODE" value="${esc(device.lastRoom || '')}" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Game code"><button class="btn w-auto shrink-0 bg-yellow px-5 text-navy" data-act="join">Join</button></div>`;
+    ? `<button class="btn bg-yellow text-dark" data-act="join">Join ${esc(invite)}</button>`
+    : `<button class="btn bg-yellow text-dark" data-act="create">Create game</button>
+       <div class="flex gap-2.5"><input class="${FIELD} text-center font-display text-3xl font-extrabold tracking-[.35em] uppercase" type="text" id="code" maxlength="${LIMITS.codeLength}" placeholder="CODE" value="${esc(device.lastRoom || '')}" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Game code"><button class="btn w-auto shrink-0 bg-orange px-5 text-dark" data-act="join">Join</button></div>`;
   return {
     key: `home|${invite || ''}`,
     layout: `<div class="screen">

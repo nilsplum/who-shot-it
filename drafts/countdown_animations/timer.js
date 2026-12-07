@@ -47,7 +47,7 @@ export async function timer(screen) {
     off = to;
   };
   focus(off, 0);
-  const lamp = make(c, `<i class="absolute size-3 rounded-full bg-coral opacity-20 shadow-[0_0_10px_2px_var(--color-coral)]" style="left:${r.left + 18}px;top:${r.top + 18}px"></i>`);
+  const lamp = make(c, `<i class="absolute size-3 rounded-full bg-red opacity-20 shadow-[0_0_10px_2px_var(--color-red)]" style="left:${r.left + 18}px;top:${r.top + 18}px"></i>`);
   const digits = make(c, `<div class="absolute grid -translate-1/2 place-items-center" style="left:${x}px;top:${y}px"></div>`);
   const time = clock();
 

@@ -24,7 +24,7 @@ export function landingScreen(code) {
   const open = code
     ? `<div class="rounded-3xl bg-card px-4 py-4.5 text-center"><small class="${SMALL}">You’re invited to game</small>
         <div class="mb-3.5 font-display text-6xl font-extrabold tracking-[.25em] text-yellow">${esc(code)}</div>
-        <a class="btn bg-coral text-white" href="${esc(`${APP.scheme}://join/${code}`)}">Open in the app</a></div>`
+        <a class="btn bg-yellow text-dark" href="${esc(`${APP.scheme}://join/${code}`)}">Open in the app</a></div>`
     : '';
   return {
     key: `landing|${code || ''}`,

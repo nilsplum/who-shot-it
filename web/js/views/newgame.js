@@ -35,7 +35,7 @@ export function newGameScreen({ device, session }) {
       presets: `${PRESETS.map((p) => `<button class="${CARD}" data-act="preset" data-v="${p.key}" aria-pressed="${current === p}">
           <span class="${ICON}">${p.icon}</span><b class="${TITLE}">${esc(p.label)}</b><small class="text-sm font-medium text-muted">${esc(p.text)}</small></button>`).join('')}
         <button class="${CARD}" data-act="settings" aria-pressed="${!current}"><span class="${ICON}">⚙️</span><b class="${TITLE} row-span-2">Custom</b></button>`,
-      start: `<button class="btn bg-coral text-white" data-act="start" ${busy ? 'disabled' : ''}>Start game</button>`,
+      start: `<button class="btn bg-yellow text-dark" data-act="start" ${busy ? 'disabled' : ''}>Start game</button>`,
     },
   };
 }

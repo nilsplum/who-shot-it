@@ -60,7 +60,7 @@ function place(p, { n, block, tone, pop }) {
   const orb = `<div class="absolute top-6.5 left-1/2 -mt-8 -ml-8 hidden size-16 orb in-data-covered:block" aria-hidden="true" data-cell="orb"><i class="absolute inset-0 orb-ring"></i><i class="absolute inset-3 orb-core"></i>${n === 1 ? CRACKS : ''}</div>`;
   const who = `<div class="relative in-data-covered:invisible data-go:animate-pop-in motion-reduce:animate-none" style="--pop:${pop}" data-cell="who">${avatar(p, 'xl', { extra: 'mb-1.5' })}<div class="truncate text-sm">${esc(p.name)}</div><div class="mt-0.5 mb-1.5 text-xs text-yellow">${p.score}</div></div>`;
   return `<li class="relative max-w-30 flex-1 text-center" style="--tone:var(--color-${tone})" data-place="${n}">${rays}${orb}${who}
-    <div class="grid place-items-center rounded-t-xl rounded-b-sm font-display text-4xl font-extrabold text-navy podium-block ${block}">${n}</div></li>`;
+    <div class="grid place-items-center rounded-t-xl rounded-b-sm font-display text-4xl font-extrabold text-dark podium-block ${block}">${n}</div></li>`;
 }
 
 export function endScreen({ view }, reactions) {
@@ -88,7 +88,7 @@ export function endScreen({ view }, reactions) {
       podium: `<ul class="mt-7 mb-3.5 flex items-end justify-center gap-2.5" aria-label="Podium">${podium}</ul>
         ${facts.length ? `<div class="mt-2.5 mb-4.5 flex flex-col gap-1 text-center text-sm text-muted ${AFTER}">${facts.map((f) => `<div>${f}</div>`).join('')}</div>` : ''}`,
       ranking: ranked.slice(3).map((p, i) => `<li class="flex items-center gap-2.5 px-1 py-2"><span class="text-muted">${i + 4}.</span>${avatar(p)}<span class="flex-1 truncate">${esc(p.name)}</span><b class="text-yellow">${p.score}</b></li>`).join(''),
-      again: `<button class="btn bg-coral text-white ${AFTER}" data-act="again"${view.phase === 'end' ? '' : ' data-next="1"'}>Play again</button>`,
+      again: `<button class="btn bg-yellow text-dark ${AFTER}" data-act="again"${view.phase === 'end' ? '' : ' data-next="1"'}>Play again</button>`,
     },
   };
 }

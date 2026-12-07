@@ -1,6 +1,6 @@
 /**
  * The streak's badge: a small white card, a little askew, with the number of right answers in
- * a row and a flame in the streak's tier colour (yellow, orange, coral, pink, violet) under a
+ * a row and a flame in the streak's tier colour (yellow, orange, ember, a coral red, pink) under a
  * band of it. It shows the streak where the player sees it: at the bottom middle of the photo on
  * the reveal (normal size, in a soft halo that keeps it legible on any photo) and on the avatar
  * of every player with a streak on the leaderboard (`small`).

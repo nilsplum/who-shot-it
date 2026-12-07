@@ -45,7 +45,7 @@
   background: radial-gradient(circle closest-side,
     color-mix(in srgb, var(--color-stage) 66%, transparent) 0%,
     color-mix(in srgb, var(--color-stage) 54%, transparent) 60%,
-    color-mix(in srgb, var(--color-glow-violet) 45%, transparent) 86%,
+    color-mix(in srgb, var(--color-sheet) 45%, transparent) 86%,
     color-mix(in srgb, var(--color-white) 24%, transparent) 100%);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--color-white) 55%, transparent),
@@ -59,7 +59,7 @@
   inset: 0;
   border-radius: 9999px;
   background: conic-gradient(from 10deg, var(--color-p3), var(--color-p4), var(--color-p5), var(--color-yellow), var(--color-p7), var(--color-p10), var(--color-p3));
-  mask: radial-gradient(circle closest-side, color-mix(in srgb, var(--color-navy) 12%, transparent) 0%, color-mix(in srgb, var(--color-navy) 12%, transparent) 50%, color-mix(in srgb, var(--color-navy) 55%, transparent) 80%, var(--color-navy) 95%, transparent 100%);
+  mask: radial-gradient(circle closest-side, color-mix(in srgb, var(--color-dark) 12%, transparent) 0%, color-mix(in srgb, var(--color-dark) 12%, transparent) 50%, color-mix(in srgb, var(--color-dark) 55%, transparent) 80%, var(--color-dark) 95%, transparent 100%);
   opacity: 0.95;
 }
 @utility soap-film-2 {
@@ -67,7 +67,7 @@
   inset: 0;
   border-radius: 9999px;
   background: conic-gradient(from 190deg, var(--color-p5), transparent 18%, var(--color-p3) 34%, transparent 52%, var(--color-yellow) 68%, transparent 84%, var(--color-p5));
-  mask: radial-gradient(circle closest-side, transparent 58%, var(--color-navy) 96%, transparent 100%);
+  mask: radial-gradient(circle closest-side, transparent 58%, var(--color-dark) 96%, transparent 100%);
   opacity: 0.8;
 }
 /*
@@ -86,7 +86,7 @@
     inset: 0;
     border-radius: 9999px;
     background: radial-gradient(circle closest-side, transparent 78%, color-mix(in srgb, var(--color-white) 90%, transparent) 83%, transparent 89%);
-    mask: conic-gradient(from 240deg, transparent 0deg, var(--color-navy) 40deg, var(--color-navy) 70deg, transparent 112deg);
+    mask: conic-gradient(from 240deg, transparent 0deg, var(--color-dark) 40deg, var(--color-dark) 70deg, transparent 112deg);
   }
   &::after {
     content: '';
@@ -124,18 +124,18 @@
 /* The big speech bubble: the player's colour, light to deep, a thick dark outline and a hard shadow (its thickness). */
 @utility comic {
   position: relative;
-  border: 0.19rem solid var(--color-navy);
+  border: 0.19rem solid var(--color-dark);
   border-radius: 44% 56% 48% 52% / 56% 50% 50% 44%;
-  background: linear-gradient(172deg, color-mix(in srgb, var(--player) 55%, var(--color-white)) 0%, var(--player) 50%, color-mix(in srgb, var(--player) 76%, var(--color-navy)) 100%);
-  box-shadow: 0.24rem 0.3rem 0 var(--color-navy), 0 1rem 2rem color-mix(in srgb, var(--color-stage) 55%, transparent);
+  background: linear-gradient(172deg, color-mix(in srgb, var(--player) 55%, var(--color-white)) 0%, var(--player) 50%, color-mix(in srgb, var(--player) 76%, var(--color-dark)) 100%);
+  box-shadow: 0.24rem 0.3rem 0 var(--color-dark), 0 1rem 2rem color-mix(in srgb, var(--color-stage) 55%, transparent);
 }
 /* A small one: the shouting friend's colour, a thinner outline and shadow. */
 @utility comic-flat {
   position: relative;
-  border: 0.15rem solid var(--color-navy);
+  border: 0.15rem solid var(--color-dark);
   border-radius: 46% 54% 50% 50% / 58% 54% 46% 42%;
   background: linear-gradient(175deg, color-mix(in srgb, var(--player) 62%, var(--color-white)) 0%, var(--player) 45%);
-  box-shadow: 0.16rem 0.2rem 0 var(--color-navy);
+  box-shadow: 0.16rem 0.2rem 0 var(--color-dark);
 }
 /* Halftone dots shading the lower right, as printed comics do. */
 @utility comic-dots {
@@ -143,9 +143,9 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background-image: radial-gradient(color-mix(in srgb, var(--color-navy) 26%, transparent) 30%, transparent 34%);
+  background-image: radial-gradient(color-mix(in srgb, var(--color-dark) 26%, transparent) 30%, transparent 34%);
   background-size: 0.42rem 0.42rem;
-  mask: linear-gradient(155deg, transparent 40%, var(--color-navy) 100%);
+  mask: linear-gradient(155deg, transparent 40%, var(--color-dark) 100%);
 }
 /* A gleam at the top left. */
 @utility comic-shine {
@@ -168,7 +168,7 @@
 }
 @utility comic-tail-line {
   fill: none;
-  stroke: var(--color-navy);
+  stroke: var(--color-dark);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -177,7 +177,7 @@
 @utility comic-rays {
   border-radius: 9999px;
   background: repeating-conic-gradient(color-mix(in srgb, var(--color-yellow) 45%, transparent) 0deg 6deg, transparent 6deg 20deg);
-  mask: radial-gradient(circle closest-side, transparent 36%, var(--color-navy) 54%, transparent 98%);
+  mask: radial-gradient(circle closest-side, transparent 36%, var(--color-dark) 54%, transparent 98%);
 }
 /* Comic lettering: white, fat, outlined in the dark blue all round, with a short dark extrusion. */
 @utility comic-text {
@@ -186,23 +186,23 @@
   letter-spacing: 0.035em;
   color: var(--color-white);
   --fat: 0.04em;
-  --letter-shadow: 0.06em 0 0 var(--color-navy), -0.06em 0 0 var(--color-navy), 0 0.06em 0 var(--color-navy), 0 -0.06em 0 var(--color-navy), 0.045em 0.045em 0 var(--color-navy), -0.045em 0.045em 0 var(--color-navy), 0.045em -0.045em 0 var(--color-navy), -0.045em -0.045em 0 var(--color-navy), 0.07em 0.09em 0 var(--color-navy), 0.1em 0.13em 0 var(--color-navy);
+  --letter-shadow: 0.06em 0 0 var(--color-dark), -0.06em 0 0 var(--color-dark), 0 0.06em 0 var(--color-dark), 0 -0.06em 0 var(--color-dark), 0.045em 0.045em 0 var(--color-dark), -0.045em 0.045em 0 var(--color-dark), 0.045em -0.045em 0 var(--color-dark), -0.045em -0.045em 0 var(--color-dark), 0.07em 0.09em 0 var(--color-dark), 0.1em 0.13em 0 var(--color-dark);
 }
 
 /* ---------- Gummy orbit (gummy.js) ---------- */
 
 /* The sweet: the player's colour deepened with violet, lit from the top left, a dark underside, a bright rim, its own glow. */
 @utility gummy {
-  --gum: color-mix(in srgb, var(--player) 50%, var(--color-violet));
+  --gum: color-mix(in srgb, var(--player) 50%, var(--color-p4));
   position: relative;
   overflow: hidden;
   border-radius: 34% / 46%;
-  background: radial-gradient(130% 110% at 28% 8%, color-mix(in srgb, var(--gum) 55%, var(--color-white)) 0%, color-mix(in srgb, var(--gum) 88%, var(--color-navy)) 36%, color-mix(in srgb, var(--gum) 48%, var(--color-navy)) 100%);
+  background: radial-gradient(130% 110% at 28% 8%, color-mix(in srgb, var(--gum) 55%, var(--color-white)) 0%, color-mix(in srgb, var(--gum) 88%, var(--color-dark)) 36%, color-mix(in srgb, var(--gum) 48%, var(--color-dark)) 100%);
   box-shadow:
-    inset 0 -0.6rem 1rem color-mix(in srgb, var(--gum) 40%, var(--color-navy)),
+    inset 0 -0.6rem 1rem color-mix(in srgb, var(--gum) 40%, var(--color-dark)),
     inset 0 0.16rem 0.25rem color-mix(in srgb, var(--color-white) 60%, transparent),
     inset 0 -0.14rem 0 color-mix(in srgb, var(--color-white) 28%, transparent),
-    0 0.3rem 0 color-mix(in srgb, var(--gum) 48%, var(--color-navy)),
+    0 0.3rem 0 color-mix(in srgb, var(--gum) 48%, var(--color-dark)),
     0 1rem 2.2rem color-mix(in srgb, var(--gum) 45%, transparent);
 }
 /* The wide gloss over its upper half. */
@@ -235,14 +235,14 @@
   letter-spacing: 0.02em;
   color: color-mix(in srgb, var(--color-white) 96%, var(--gum));
   --fat: 0.075em;
-  --letter-shadow: 0 0.07em 0 color-mix(in srgb, var(--gum) 30%, var(--color-navy)), 0 0 0.3em color-mix(in srgb, var(--gum) 45%, var(--color-navy)), 0 0.14em 0.3em color-mix(in srgb, var(--color-navy) 55%, transparent);
+  --letter-shadow: 0 0.07em 0 color-mix(in srgb, var(--gum) 30%, var(--color-dark)), 0 0 0.3em color-mix(in srgb, var(--gum) 45%, var(--color-dark)), 0 0.14em 0.3em color-mix(in srgb, var(--color-dark) 55%, transparent);
 }
 /* A marble: a glass sphere in a friend's colour, lit from the top left, a highlight on top. */
 @utility marble {
   position: relative;
   border-radius: 9999px;
-  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--m) 35%, var(--color-white)) 0%, var(--m) 42%, color-mix(in srgb, var(--m) 50%, var(--color-navy)) 100%);
-  box-shadow: inset 0 -0.3rem 0.5rem color-mix(in srgb, var(--m) 40%, var(--color-navy)), 0 0.35rem 0.8rem color-mix(in srgb, var(--color-stage) 50%, transparent);
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--m) 35%, var(--color-white)) 0%, var(--m) 42%, color-mix(in srgb, var(--m) 50%, var(--color-dark)) 100%);
+  box-shadow: inset 0 -0.3rem 0.5rem color-mix(in srgb, var(--m) 40%, var(--color-dark)), 0 0.35rem 0.8rem color-mix(in srgb, var(--color-stage) 50%, transparent);
   &::after {
     content: '';
     position: absolute;
@@ -261,7 +261,7 @@
   letter-spacing: 0.02em;
   color: var(--color-white);
   --fat: 0.07em;
-  --letter-shadow: 0 0.06em 0 color-mix(in srgb, var(--m) 40%, var(--color-navy));
+  --letter-shadow: 0 0.06em 0 color-mix(in srgb, var(--m) 40%, var(--color-dark));
 }
 
 /* ---------- The moves ---------- */

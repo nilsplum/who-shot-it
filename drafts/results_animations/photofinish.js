@@ -46,7 +46,7 @@ function track(sc) {
 function stamp(lane, place) {
   const at = centre(lane.score);
   const el = document.createElement('div');
-  el.className = 'pf-stamp pointer-events-none fixed z-45 grid size-9 place-items-center rounded-full font-display text-xl font-extrabold text-navy';
+  el.className = 'pf-stamp pointer-events-none fixed z-45 grid size-9 place-items-center rounded-full font-display text-xl font-extrabold text-dark';
   el.style.cssText = `left:${at.r.right + 4}px;top:${at.y - 18}px;background:var(--color-${place.tone})`;
   el.textContent = place.n;
   document.body.append(el);

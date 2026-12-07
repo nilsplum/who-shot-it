@@ -11,7 +11,7 @@
  * `#banner`; the banner appears only after the connection has been down for a moment, so
  * short hiccups never flash it. The start belongs to the lobby's phases (a change during it
  * returns to the lobby at once), so it is drawn over the lobby, on the page's own
- * background (`bg-page`) and fully opaque: nothing of the lobby shows through, and it looks
+ * background (`bg-dark`) and fully opaque: nothing of the lobby shows through, and it looks
  * like a screen of its own. The held photo
  * is the app's one way to see a photo big ("hold to look", `main.js`): the whole photo on
  * dark, like the stage. A photo of the choice shows its preview at once and its big version
@@ -34,11 +34,11 @@ export const BANNER_DELAY_MS = 1500;
  */
 const ASK = {
   key: 'ask',
-  layout: `<div class="fixed inset-0 z-50 grid place-items-center bg-page px-6"><div class="w-full max-w-90 text-center">
+  layout: `<div class="fixed inset-0 z-50 grid place-items-center bg-dark px-6"><div class="w-full max-w-90 text-center">
     <div class="text-6xl leading-none">🙋</div>
     <h2 class="mt-4 font-display text-5xl font-extrabold">Is everyone here?</h2>
     <p class="mt-2 mb-7 text-muted">Anyone who joins later plays without photos.</p>
-    <div class="flex flex-col gap-2.5"><button class="btn bg-green text-navy" data-act="go">Yes, start</button><button class="btn" data-act="wait">No, wait</button></div>
+    <div class="flex flex-col gap-2.5"><button class="btn bg-green text-dark" data-act="go">Yes, start</button><button class="btn" data-act="wait">No, wait</button></div>
   </div></div>`,
   parts: {},
 };
@@ -67,7 +67,7 @@ const OUTER_LENGTH = 2 * Math.PI * OUTER;
  * it runs out from 100 to 0. With Reduce Motion the leader stands still: the circles, the ring
  * and the number, without a hand.
  */
-const LEADER = `<div class="fixed inset-0 z-50 bg-page"><div class="screen h-dvh"><div class="relative grid flex-1 animate-weave place-items-center overflow-hidden rounded-3xl border-2 border-line motion-reduce:animate-none">
+const LEADER = `<div class="fixed inset-0 z-50 bg-dark"><div class="screen h-dvh"><div class="relative grid flex-1 animate-weave place-items-center overflow-hidden rounded-3xl border-2 border-line motion-reduce:animate-none">
   <i class="absolute inset-y-0 left-1/2 w-px bg-line-strong"></i><i class="absolute inset-x-0 top-1/2 h-px bg-line-strong"></i>
   <div class="relative grid size-60 place-items-center">
     <div class="relative col-start-1 row-start-1 grid size-full place-items-center" data-part="count"></div>
@@ -152,6 +152,6 @@ export const joiningScreen = {
 
 export const awayScreen = {
   key: 'away',
-  layout: `<div class="screen"><div class="my-auto text-center"><p class="mb-4.5 font-display text-3xl font-extrabold">This game is open somewhere else.</p><button class="btn bg-coral text-white" data-act="here">Play here</button></div></div>`,
+  layout: `<div class="screen"><div class="my-auto text-center"><p class="mb-4.5 font-display text-3xl font-extrabold">This game is open somewhere else.</p><button class="btn bg-yellow text-dark" data-act="here">Play here</button></div></div>`,
   parts: {},
 };

@@ -10,7 +10,7 @@
  *
  * Invariants: every time is measured from the clock's start, never from the step before,
  * so a late timer never pushes the beats; the cover is the app's (`fixed inset-0 z-50
- * bg-page`, views/overlays.js), and it is gone when a countdown ends.
+ * bg-dark`, views/overlays.js), and it is gone when a countdown ends.
  */
 import { buzz } from '/kit/screen.js';
 
@@ -46,7 +46,7 @@ export function clock() {
 /** The cover the countdown is drawn on, over everything, on the page's own background. */
 export function cover() {
   const el = document.createElement('div');
-  el.className = 'fixed inset-0 z-50 overflow-hidden bg-page';
+  el.className = 'fixed inset-0 z-50 overflow-hidden bg-dark';
   document.body.append(el);
   return el;
 }

@@ -16,7 +16,7 @@ import { LEAVE_BUTTON, avatar, barTitle, esc, reactionsRow, timerBar, topBar } f
 
 /** The round's photo: a pizza on a plate with a slice gone, drawn, as a phone would show a photo (whole, on the stage). */
 const PHOTO = `<svg class="size-full" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Photo">
-  <rect width="300" height="400" class="fill-glow-violet"/>
+  <rect width="300" height="400" class="fill-sheet"/>
   <circle cx="40" cy="40" r="150" class="fill-white" opacity="0.05"/>
   <circle cx="150" cy="205" r="128" class="fill-line-strong"/>
   <circle cx="150" cy="205" r="120" class="fill-white"/>

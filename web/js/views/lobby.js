@@ -146,7 +146,7 @@ function card(icon, title, text, button) {
   return `<div class="${PICK}"><div class="text-6xl">${icon}</div><b class="mt-2 block text-2xl">${title}</b><small class="mt-1 block text-sm text-muted">${text}</small>${button}</div>${withoutPhotos}`;
 }
 
-const mainButton = (act, text) => `<button class="btn mt-4 bg-coral text-white" data-act="${act}">${text}</button>`;
+const mainButton = (act, text) => `<button class="btn mt-4 bg-yellow text-dark" data-act="${act}">${text}</button>`;
 
 /**
  * START, stamped onto the Yes of the player whose Yes would start the game: dark, extra bold,
@@ -155,19 +155,19 @@ const mainButton = (act, text) => `<button class="btn mt-4 bg-coral text-white" 
  * its height whether it is there or not; a new element each time it appears, so it stamps
  * again then and never on a repaint.
  */
-const START = '<span class="inline-block -rotate-8 animate-stamp rounded-md border-2 border-navy px-1.5 py-px font-display text-xs leading-none font-extrabold tracking-wider motion-reduce:animate-none" data-cell="start">START</span>';
+const START = '<span class="inline-block -rotate-8 animate-stamp rounded-md border-2 border-dark px-1.5 py-px font-display text-xs leading-none font-extrabold tracking-wider motion-reduce:animate-none" data-cell="start">START</span>';
 
 /**
- * Yes (green) and "No →" (lilac, a new set). The last player's Yes carries START next to
+ * Yes (green) and "No →" (orange, a new set). The last player's Yes carries START next to
  * the word, the pair centred, so "Yes" moves a little to the left; its accessible name says
  * what it does.
  */
 function actions(view) {
   const off = photos.rolling ? 'disabled' : '';
   const yes = startsWith(view, true)
-    ? `<button class="btn flex items-center justify-center gap-2 bg-green text-navy" data-act="yes" data-start aria-label="Yes, start the game" ${off}>Yes${START}</button>`
-    : `<button class="btn bg-green text-navy" data-act="yes" ${off}>Yes</button>`;
-  return `<div class="mt-3.5 grid grid-cols-2 gap-2.5">${yes}<button class="btn bg-lilac text-navy" data-act="no" aria-label="No, other photos" ${off}>No →</button></div>`;
+    ? `<button class="btn flex items-center justify-center gap-2 bg-green text-dark" data-act="yes" data-start aria-label="Yes, start the game" ${off}>Yes${START}</button>`
+    : `<button class="btn bg-green text-dark" data-act="yes" ${off}>Yes</button>`;
+  return `<div class="mt-3.5 grid grid-cols-2 gap-2.5">${yes}<button class="btn bg-orange text-dark" data-act="no" aria-label="No, other photos" ${off}>No →</button></div>`;
 }
 
 /** The player's photo area as its five parts: `{ title, pick, note, actions, links }` (empty ones are ''). */
@@ -238,7 +238,7 @@ function status({ view }) {
  */
 function startNow({ view }) {
   if (!view.start || view.start.mode !== 'button' || !view.start.everyone) return '';
-  return '<button class="btn mt-3 animate-breathe bg-coral text-white motion-reduce:animate-none" data-act="go">Start now</button>';
+  return '<button class="btn mt-3 animate-breathe bg-yellow text-dark motion-reduce:animate-none" data-act="go">Start now</button>';
 }
 
 /**
@@ -405,7 +405,7 @@ export function lobbyScreen(c) {
     // nothing makes the page scroll sideways (the players' glow sits inside its padding).
     layout: `<div class="screen h-dvh overflow-x-clip">
       ${topBar(LEAVE_BUTTON, '', HELP_BUTTON)}
-      <button class="mx-auto mt-1.5 mb-2 flex justify-center gap-2 active:scale-97" data-act="invite" aria-label="Invite friends">${[...view.code].map((ch) => `<span class="grid h-16 w-13.5 place-items-center rounded-2xl bg-yellow font-display text-6xl font-extrabold text-navy short:h-12 short:w-10.5 short:text-4xl">${esc(ch)}</span>`).join('')}</button>
+      <button class="mx-auto mt-1.5 mb-2 flex justify-center gap-2 active:scale-97" data-act="invite" aria-label="Invite friends">${[...view.code].map((ch) => `<span class="grid h-16 w-13.5 place-items-center rounded-2xl bg-yellow font-display text-6xl font-extrabold text-dark short:h-12 short:w-10.5 short:text-4xl">${esc(ch)}</span>`).join('')}</button>
       <div data-part="cfg"></div>
       ${sidewaysRow(PLAYERS_SLOT, 'More players', { row: 'mt-4.5 mb-1.5 short:mt-2.5', scroller: '-my-1' })}
       <div class="mt-4.5 flex flex-1 flex-col short:mt-2.5">

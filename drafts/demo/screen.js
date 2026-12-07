@@ -30,7 +30,7 @@ document.getElementById('app').innerHTML = `<div class="screen h-dvh">
   ${topBar(LEAVE_BUTTON)}
   <h1 class="mt-6 text-center font-display text-6xl font-extrabold">Who’s here?</h1>
   <div class="mt-6 flex flex-wrap justify-center gap-1.5">${players.map(pill).join('')}</div>
-  <button class="btn mt-auto bg-coral text-white data-go:animate-demo-bump ${WAITS}" data-start>Start game</button>
+  <button class="btn mt-auto bg-yellow text-dark data-go:animate-demo-bump ${WAITS}" data-start>Start game</button>
 </div>`;
 
 if (play) {

@@ -313,7 +313,8 @@ function draw(now) {
 // ---------- Fireworks ----------
 
 const between = (a, b) => a + Math.random() * (b - a);
-const TINTS = ['yellow', 'coral', 'green', 'blue', 'violet', 'p3', 'p4', 'p5', 'p6', 'p8', 'p10'];
+/** The shells' colours: mostly the app's warm ones, with a few player colours for a sky full of them. */
+const TINTS = ['yellow', 'orange', 'ember', 'green', 'p0', 'p3', 'p5', 'p8', 'p10'];
 const anyTint = () => colour(TINTS[Math.floor(Math.random() * TINTS.length)]);
 
 /** A direction out of a sphere seen from the side: most stars of a real shell show near its rim. */

@@ -10,7 +10,8 @@
  * `wrangler dev` on a free port), using the end-to-end tests' fake photo plugin
  * (`test/e2e/fake-phone.js`) with drawn stand-in photos (`demo-photos.mjs`), so the
  * images show nobody's private pictures and need no image licence.
- * Colours come from the icon and the app's theme (`colours.mjs`); the headline font is the app's own.
+ * Colours come from the app's theme (`colours.mjs`): flat, the icon's yellow behind the dark text
+ * and the phone, like the icon itself; the headline font is the app's own.
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -34,8 +35,6 @@ const STORES = Object.entries(IMAGES).map(([platform, { screenshots }]) => ({
 /** The app screens are taken at this phone size, then shown in the frame. */
 const PHONE = { width: 390, height: 844 };
 
-const icon = fs.readFileSync(path.join(ROOT, 'web/icons/icon.svg'), 'utf8');
-const [from, to] = [...icon.matchAll(/stop-color="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1]);
 const fontData = (file) => fs.readFileSync(path.join(ROOT, 'web/fonts', file)).toString('base64');
 
 async function waitForServer() {
@@ -122,12 +121,12 @@ function slideHtml(slide, screen, store) {
   return `<style>
     @font-face { font-family: B; src: url(data:font/woff2;base64,${fontData('bricolage-grotesque-800.woff2')}); }
     @font-face { font-family: I; src: url(data:font/woff2;base64,${fontData('inter-variable.woff2')}); font-weight: 100 900; }
-    body { margin: 0; width: ${store.width}px; height: ${store.height}px; overflow: hidden; background: linear-gradient(160deg, ${from}, ${to});
-      display: flex; flex-direction: column; align-items: center; color: ${colour('white')}; font-family: I; }
+    body { margin: 0; width: ${store.width}px; height: ${store.height}px; overflow: hidden; background: ${colour('yellow')};
+      display: flex; flex-direction: column; align-items: center; color: ${colour('dark')}; font-family: I; }
     h1 { font: 800 ${Math.round(store.width * 0.095)}px/1.05 B; letter-spacing: -1px; margin: ${Math.round(store.height * 0.06)}px 24px 0; text-align: center; text-wrap: balance; }
     p { font-weight: 600; font-size: ${Math.round(store.width * 0.047)}px; line-height: 1.35; margin: 14px 32px 0; text-align: center; text-wrap: balance; opacity: .92; }
     .phone { margin-top: ${Math.round(store.height * 0.04)}px; width: ${frameWidth}px; border-radius: ${Math.round(frameWidth * 0.12)}px; padding: ${Math.round(frameWidth * 0.03)}px;
-      background: ${colour('navy')}; box-shadow: 0 24px 60px color-mix(in srgb, ${colour('stage')} 35%, transparent); }
+      background: ${colour('dark')}; box-shadow: 0 24px 60px color-mix(in srgb, ${colour('stage')} 35%, transparent); }
     .phone img { display: block; width: 100%; border-radius: ${Math.round(frameWidth * 0.095)}px; }
   </style><h1>${slide.title}</h1><p>${slide.text}</p>
   <div class="phone"><img src="data:image/png;base64,${screen.toString('base64')}"></div>`;

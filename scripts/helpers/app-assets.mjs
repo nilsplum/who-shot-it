@@ -13,7 +13,9 @@
  *
  * The icon has two layers, `#bg` and `#mark`: iPhone icons use both; Android's adaptive
  * icon gets them as separate images (background and foreground), with the mark inside the
- * 66 dp safe zone so no launcher mask cuts it.
+ * 66 dp safe zone so no launcher mask cuts it. The launch screens show the logo for dark
+ * backgrounds (the file's second view, `#logo`) on the app's background, the same logo the
+ * app's start screen shows (`ui.js` `hero`).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +27,8 @@ const ROOT = path.join(import.meta.dirname, '..', '..');
 const at = (...parts) => path.join(ROOT, ...parts);
 
 const icon = fs.readFileSync(at('web/icons/icon.svg'), 'utf8').replace('<svg ', '<svg width="100%" height="100%" ');
+/** The same file showing its second view, the logo for dark backgrounds (`#logo`). */
+const logo = icon.replace('viewBox="0 0 100 100"', 'viewBox="100 0 100 100"');
 const font = fs.readFileSync(at('web/fonts/bricolage-grotesque-800.woff2')).toString('base64');
 
 /** The page that draws one image; `only` hides the other layer ('bg' or 'mark'). */
@@ -38,12 +42,13 @@ const page = (body, { background = 'transparent', only = null } = {}) => `<style
 const sized = (share, rounded = false) => `<div style="width:${share * 100}vmin;height:${share * 100}vmin;${rounded ? 'border-radius:22.37%;overflow:hidden;' : ''}">${icon}</div>`;
 
 const fullIcon = page(sized(1));
-const launch = (share) => page(sized(share, true), { background: colour('navy') });
-/** The Android store's banner (its feature graphic): the icon's own background, the icon, the name. */
+/** A launch screen: the logo for dark backgrounds at `share` of the shorter side, on the app's background. */
+const launch = (share) => page(`<div style="width:${share * 100}vmin;height:${share * 100}vmin">${logo}</div>`, { background: colour('dark') });
+/** The Android store's banner (its feature graphic): the icon's own background, the icon, the name in the dark colour. */
 const featureGraphic = page(`<div style="position:fixed;inset:0">${icon.replace('<svg ', '<svg preserveAspectRatio="none" ').replace('id="mark"', 'id="mark-hidden" style="display:none"')}</div>
   <div style="position:relative;display:flex;align-items:center;gap:56px">
     <div style="width:300px;height:300px;border-radius:22.37%;overflow:hidden;box-shadow:0 20px 50px color-mix(in srgb, ${colour('stage')} 25%, transparent)">${icon}</div>
-    <div style="font:800 100px/1 B;color:${colour('white')};letter-spacing:-2px">Who<br>Shot It?</div></div>`);
+    <div style="font:800 100px/1 B;color:${colour('dark')};letter-spacing:-2px">Who<br>Shot It?</div></div>`);
 
 const android = 'android/app/src/main/res';
 const densities = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };

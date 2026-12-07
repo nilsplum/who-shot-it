@@ -121,7 +121,7 @@ export function boardScreen({ view }, { reactions, loading }) {
     parts: {
       loading: loading === null ? '' : progress(loading, 'Loading photos'),
       board: r.n === r.total - 1 ? FINAL_ROUND : rows(view),
-      next: host && !view.settings.auto ? '<button class="btn mt-3 bg-coral text-white" data-act="next">Next</button>' : '',
+      next: host && !view.settings.auto ? '<button class="btn mt-3 bg-yellow text-dark" data-act="next">Next</button>' : '',
       // A reported photo is gone: then there is nothing to show again.
       look: `<button class="btn mt-3 p-4.5 text-2xl active:bg-picked" data-hold="peek" ${r.photo ? '' : 'disabled'} aria-label="Show the photo again">📷 Show again</button>`,
     },

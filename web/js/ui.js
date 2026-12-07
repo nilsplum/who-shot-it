@@ -109,12 +109,13 @@ export const HELP_BUTTON = '<button class="size-8.5 rounded-full border-2 border
 export const NAME_TITLE = 'Who <span class="text-yellow">Shot It?</span>';
 
 /**
- * The logo over a big title (start screen, website, terms). The logo is the app's icon
- * itself (`web/icons/icon.svg`, its one source), so the app, the website and the stores
- * look the same. `small` for the terms screen; `more` goes under the title.
+ * The logo over a big title (start screen, website, terms): the app's icon in its colouring
+ * for dark backgrounds (`web/icons/icon.svg#logo`, the one source of both), the same the
+ * launch screen shows, so the app, the website and the stores look the same. `small` for the
+ * terms screen; `more` goes under the title.
  */
 export const hero = (title, { small = false, more = '' } = {}) =>
-  `<div class="text-center ${small ? 'mb-4.5' : 'mb-7'}"><img class="mx-auto animate-bob rounded-[22%] shadow-lift motion-reduce:animate-none ${small ? 'size-16' : 'size-21'}" src="/icons/icon.svg" alt="">
+  `<div class="text-center ${small ? 'mb-4.5' : 'mb-7'}"><img class="mx-auto animate-bob motion-reduce:animate-none ${small ? 'size-18' : 'size-24'}" src="/icons/icon.svg#logo" alt="">
     <h1 class="mt-3.5 font-display text-7xl font-extrabold tracking-tight">${title}</h1>${more}</div>`;
 
 /** A wait of unknown length (the photo being picked, joining); for a known amount, `progress`. */
@@ -134,13 +135,14 @@ export function progress(share, label) {
 }
 
 /**
- * The timer bar's two looks, by what the time is for: `answer`, warm (coral to green), the
- * time to pick; `look`, cool (blue to violet), the time to look at the answer on the reveal,
- * which runs on by itself.
+ * The timer bar's two looks, by what the time is for: `answer`, from the ember through the
+ * yellow to the green, the time to pick (the bar shrinks from its green end, so it turns
+ * hotter as the time runs out); `look`, quiet (two of the text's greys), the time to look at
+ * the answer on the reveal, which runs on by itself.
  */
 const TIMER_LOOKS = {
-  answer: 'from-coral via-yellow to-green',
-  look: 'from-blue to-violet',
+  answer: 'from-ember via-yellow to-green',
+  look: 'from-hint to-muted',
 };
 
 /**
@@ -156,14 +158,15 @@ export const timerBar = (kind) =>
  * The tiers of a streak (right answers in a row), from which number on: its colour as the
  * light's theme name (`tint`, also the colour of the bonus while it counts up, `streak.js`),
  * and as the badge's band (a whole class name, so Tailwind builds it). A longer streak looks
- * warmer: yellow, orange, coral, pink, violet.
+ * hotter: yellow, orange, ember, then two player colours beyond them, a coral red and a
+ * pink (never the signal red, which means "wrong").
  */
 const STREAK_TIERS = [
   { from: 2, tint: 'yellow', band: 'border-yellow' },
-  { from: 4, tint: 'p6', band: 'border-p6' },
-  { from: 7, tint: 'coral', band: 'border-coral' },
-  { from: 10, tint: 'p8', band: 'border-p8' },
-  { from: 15, tint: 'violet', band: 'border-violet' },
+  { from: 4, tint: 'orange', band: 'border-orange' },
+  { from: 7, tint: 'ember', band: 'border-ember' },
+  { from: 10, tint: 'p0', band: 'border-p0' },
+  { from: 15, tint: 'p8', band: 'border-p8' },
 ];
 
 /** The look of a streak of `n` right answers in a row: its tier (`level`, 1 to 5) and the tier's colours. */
@@ -181,7 +184,7 @@ export function streakLook(n) {
  */
 export function streakBadge(n, size = 'normal') {
   const small = size === 'small';
-  return `<span class="relative inline-flex -rotate-6 items-center gap-0.5 rounded-md border-t-4 ${streakLook(n).band} bg-white ${small ? 'px-1 py-px text-2xs shadow-lift' : 'px-2 py-0.5 text-base streak-halo'} leading-none font-extrabold text-navy" data-streak="${n}" aria-label="${n} right answers in a row">${n}<i class="not-italic" aria-hidden="true">🔥</i></span>`;
+  return `<span class="relative inline-flex -rotate-6 items-center gap-0.5 rounded-md border-t-4 ${streakLook(n).band} bg-white ${small ? 'px-1 py-px text-2xs shadow-lift' : 'px-2 py-0.5 text-base streak-halo'} leading-none font-extrabold text-dark" data-streak="${n}" aria-label="${n} right answers in a row">${n}<i class="not-italic" aria-hidden="true">🔥</i></span>`;
 }
 
 /** A few rules or steps, each with an emoji in front (the terms, "How to play"); the texts are HTML. */

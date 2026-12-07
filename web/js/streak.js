@@ -65,8 +65,8 @@ const SLIDE = 300;
 const COUNT = 360;
 const HOLD = 240;
 const FADE = 300;
-/** A block's colour by its number, written out whole so Tailwind builds them. */
-const FILLS = ['bg-green', 'bg-yellow', 'bg-p6', 'bg-coral', 'bg-p8', 'bg-violet'];
+/** A block's colour by its number, warming as the tower grows (the streak tiers' colours, `ui.js`), written out whole so Tailwind builds them. */
+const FILLS = ['bg-green', 'bg-yellow', 'bg-orange', 'bg-ember', 'bg-p0', 'bg-p8'];
 
 /** How lively the number `k` is, 0 to 1: a streak of 2 is a small thing, from 7 on the story is at its liveliest. */
 const drama = (k) => Math.min(1, 0.15 + 0.17 * (k - 2));
@@ -139,7 +139,7 @@ function tower(grp, u, room, label) {
   function block(k) {
     const step = label(k);
     const crown = (k - 1) * SCORING.streakStep >= SCORING.streakMax ? '<i class="absolute -top-3 right-2 text-sm leading-none not-italic" aria-hidden="true">👑</i>' : '';
-    return `<div class="absolute -mt-7 -ml-12 flex h-7 w-24 items-center justify-between rounded-lg ${FILLS[(k - 2) % FILLS.length]} px-2.5 font-display font-extrabold text-navy streak-edge"><span class="text-xl leading-none">${k}</span><span class="text-base leading-none tabular-nums">${step ? `+${step}` : 'MAX'}</span>${crown}</div>`;
+    return `<div class="absolute -mt-7 -ml-12 flex h-7 w-24 items-center justify-between rounded-lg ${FILLS[(k - 2) % FILLS.length]} px-2.5 font-display font-extrabold text-dark streak-edge"><span class="text-xl leading-none">${k}</span><span class="text-base leading-none tabular-nums">${step ? `+${step}` : 'MAX'}</span>${crown}</div>`;
   }
 
   /**
