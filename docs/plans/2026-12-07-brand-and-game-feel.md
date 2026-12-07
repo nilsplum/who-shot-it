@@ -12,6 +12,7 @@ What only the operator can do, and what is worth knowing, kept up to date with e
   of both apps, the store icons and the Android banner are drawn again and committed.
 - A fairer round (commit 3): the cards in join order, a count of people instead of names,
   removing on the leaderboard.
+- The emoji pause (commit 4): the leaderboard's last second is quiet; the host's Next starts it.
 
 **To do by hand**
 - After the last commit: merge into `main`, then the staging release, on the operator's go
@@ -257,7 +258,9 @@ not touch the lobby.
 last second), `src/game/state.js` (the board's timer after Next), `web/js/main.js` (the row
 fades and takes no taps), `web/js/ui.js`, `web/shared/api.js` (Next's meaning), tests.
 
-Status: planned.
+Status: done (7 December 2026). The row's wrapper lives in `views/board.js` (not `ui.js`):
+the end screen's reactions stay as they are. `./scripts/test.sh` passes; the phone-speed
+test measured the automatic leaderboards at 5.5 s as before.
 
 ### Commit 5: new game and the lobby: Classic, Blurred, Pixelated, the Custom pill, 10 swaps, a big Ready
 
@@ -318,3 +321,12 @@ Status: planned.
   count, and the people simply stay empty.
 - **Next waits the board's last second:** the same quiet second as with automatic rounds, so
   nobody taps a name by accident; nothing else about the timing changes.
+- **After Next the board ends like an automatic one** (the same `transition`: the next round
+  once every phone holds its photo): one way for a board to end, not two. Next counts from
+  the moment the clock stopped when someone holds "Show again" (as an answer does), so the
+  second runs in full after they let go. An automatic board ignores Next (no app shows it
+  there).
+- **`inert` on the row's wrapper is the quiet state:** it takes taps and focus, and Tailwind's
+  `inert:` matches the attribute itself, so on iOS 15.4 (the oldest the app supports, before
+  `inert` itself) the row still fades and takes no taps. A timer for the second's start,
+  renewed with every paint, puts it on the room's clock like the timer bar.

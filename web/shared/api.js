@@ -60,7 +60,8 @@ export const STATUS = { update: 426 };
  * `setting {key, value}`, `loaded {round}` (the round this phone is ready for: it holds
  * that round's photo; sent once per round, at most for the round after the one on screen;
  * apps without `ahead` send the round whose photo is on screen), `answer {pick}`,
- * `next`, `again`, `flag {round, on}` (⚑ on the photo of that round, or Cancel),
+ * `next` (the host's "Next" on the leaderboard: its last second starts, then the next round),
+ * `again`, `flag {round, on}` (⚑ on the photo of that round, or Cancel),
  * `report {round}` (Delete on it; apps before the flag send no round), `remove {target,
  * block}` ("Remove", or with `block` "Block", the host's alone; anyone may remove a player
  * who is offline),

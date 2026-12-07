@@ -343,7 +343,12 @@ describe('a full game', () => {
       // The leaderboard: the photo can still be shown again until the host moves on.
       await ann.until((v) => v.phase === 'board' && v.round.n === round);
       expect((await call(reveal.round.photo)).status).toBe(200);
+      // The host's Next starts the board's last second, a timer every phone counts down; the
+      // room's alarm then brings the next round.
       ann.send({ type: 'next' });
+      const last = await ann.until((v) => v.phase === 'board' && v.total === TIMING.boardEndMs);
+      expect(last.left).toBeLessThanOrEqual(TIMING.boardEndMs);
+      await advance(code, TIMING.boardEndMs);
       await ann.until((v) => v.phase === 'load' && v.round.n === round + 1);
       // The finished round's photo is gone, from storage and from the API.
       expect(await countRows(code, 'photos')).toBe(3 - round);

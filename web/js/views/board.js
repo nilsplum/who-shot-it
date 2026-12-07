@@ -31,7 +31,10 @@
  * with the `land` vibration), so the final standings stay a secret until the podium.
  * Holding "Show again" (`data-hold="peek"`, `main.js`) shows the round's photo to every
  * player while the finger stays down, and the room's clock stands still meanwhile. There is
- * no timer bar here: the board's time is the story and a short rest (`TIMING.boardMs`). When
+ * no timer bar here: the board's time is the story and a short rest (`TIMING.boardMs`). Its
+ * last second (`TIMING.boardEndMs`, which the host's Next also starts; Next is greyed out
+ * then) the reactions fall quiet: `main.js` sets `inert` on their wrapper (`QUIET`), they fade
+ * and take no taps, because the next round's answer cards appear where they sit. When
  * that is up but not every phone holds the next round's photos yet, it stays and the table's
  * loading bar appears in the slot under the title (`loading`, kept empty until then, so
  * nothing moves). The list scrolls by itself when there are more players than fit, so the
@@ -107,6 +110,14 @@ function rows(view) {
 const FINAL_ROUND = `<div class="grid h-full place-items-center text-center" data-final>
   <div><p class="text-muted">Results are hidden</p><p class="mx-auto mt-2 w-min font-display text-8xl leading-none font-extrabold text-yellow data-go:animate-smash motion-reduce:animate-none" data-cell="final">FINAL ROUND</p></div></div>`;
 
+/**
+ * The reactions' wrapper: `main.js` gives it `inert` before the next photo (`syncQuiet`),
+ * which fades the row and takes its taps (also where `inert` itself is unknown: the
+ * attribute still matches); its place stays, so nothing moves, and the row inside never
+ * changes, so its scroll stays.
+ */
+const QUIET = 'transition-opacity duration-300 inert:pointer-events-none inert:opacity-0 motion-reduce:transition-none';
+
 /** @param state { reactions: the reaction emojis, loading: how far the table is while the board waits for photos (0 to 1) or null } */
 export function boardScreen({ view }, { reactions, loading }) {
   const host = view.hostId === view.me.id;
@@ -119,14 +130,15 @@ export function boardScreen({ view }, { reactions, loading }) {
       <h2 class="mt-1 text-center font-display text-4xl font-extrabold">Round ${r.n} of ${r.total}</h2>
       <div class="h-7" data-part="loading"></div>
       <div class="-mx-2 mt-1 min-h-0 flex-1 overflow-y-auto px-2" data-part="board"></div>
-      ${reactionsRow(reactions)}
+      <div class="${QUIET}" data-reactions>${reactionsRow(reactions)}</div>
       <div data-part="next"></div>
       <div data-part="look"></div>
     </div>`,
     parts: {
       loading: loading === null ? '' : progress(loading, 'Loading photos'),
       board: r.n === r.total - 1 ? FINAL_ROUND : rows(view),
-      next: host && !view.settings.auto ? '<button class="btn mt-3 bg-yellow text-dark" data-act="next">Next</button>' : '',
+      // Greyed out once tapped: the board's last second runs (it has a timer now) or it waits for the photos.
+      next: host && !view.settings.auto ? `<button class="btn mt-3 bg-yellow text-dark" data-act="next" ${view.total !== null || view.waiting ? 'disabled' : ''}>Next</button>` : '',
       // A reported photo is gone: then there is nothing to show again.
       look: `<button class="btn mt-3 p-4.5 text-2xl active:bg-picked" data-hold="peek" ${r.photo ? '' : 'disabled'} aria-label="Show the photo again">📷 Show again</button>`,
     },

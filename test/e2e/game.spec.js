@@ -547,7 +547,14 @@ test('a full table fits the smallest phones: 16 players on every screen of a gam
         for (const page of phones) await expect(page.getByText('FINAL ROUND', { exact: true })).toBeVisible();
         for (const page of phones) await fits(page);
       }
+      // The host decides: the reactions take taps until Next, which starts the board's last
+      // second on every phone. The reactions fall quiet (inert, so a finger still on them
+      // cannot pick a name of the next round) and Next greys out; the next photo follows.
+      const quiet = (page) => page.locator('[data-reactions]');
+      for (const page of phones) await expect(quiet(page)).not.toHaveAttribute('inert');
       await host.getByRole('button', { name: 'Next' }).click();
+      for (const page of phones) await expect(quiet(page)).toHaveAttribute('inert', '');
+      await expect(host.getByRole('button', { name: 'Next' })).toBeDisabled();
     }
     const podium = (page) => page.getByRole('list', { name: 'Podium' }).getByRole('listitem');
     for (const page of phones) {

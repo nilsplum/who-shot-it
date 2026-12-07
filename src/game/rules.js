@@ -40,7 +40,8 @@
  *   lobby ("Play again"). The reveal is always timed (longer while a streak's story is told,
  *   `timerMs`); the board (the leaderboard between
  *   the photos) is timed when "Next round" is automatic and waits for the host's "Next"
- *   otherwise. The last round has no board: its reveal ends the game, so the final
+ *   otherwise, which starts its last second (`TIMING.boardEndMs`, the same quiet second that
+ *   ends an automatic board), so the next photo never comes the instant Next is tapped. The last round has no board: its reveal ends the game, so the final
  *   standings stay secret until the podium (the board before it is the apps' "FINAL
  *   ROUND", `views/board.js`). "Last" is the plan as it is then: a player who left took
  *   their later rounds with them.
@@ -209,6 +210,7 @@ function startRound(room, n, now, rng) {
   g.peeks = {};
   g.flag = null;
   g.pausedAt = null;
+  g.next = false;
   room.phase = 'load';
   room.deadline = now + TIMING.loadMaxMs;
 }
@@ -508,8 +510,19 @@ const HANDLERS = {
     g.answers[playerId] = { pick, ms: Math.min(total, Math.max(0, at - g.shownAt)) };
   },
 
-  next(room, { playerId }, now, rng) {
-    if (isHost(room, playerId) && room.phase === 'board') nextRound(room, now, rng);
+  /**
+   * The host's "Next" on a leaderboard that waits for them: its last second starts
+   * (`TIMING.boardEndMs`), and from then on it ends like an automatic one whose time is up
+   * (the next round once every phone holds its photo, `transition`). Only once per board; an
+   * automatic board ignores it (its app shows no Next). While someone holds "Show again" the
+   * clock stands still: the second counts from the moment it stopped, so it runs in full once
+   * they let go (`settleClock`).
+   */
+  next(room, { playerId }, now) {
+    const g = room.game;
+    if (!isHost(room, playerId) || room.phase !== 'board' || room.settings.auto || g.next) return;
+    g.next = true;
+    room.deadline = timerEnd(room, stopped(g) ? g.pausedAt : now);
   },
 
   /**

@@ -106,8 +106,9 @@ the same on every phone →
 per round *load* (every phone holds the photo, at once for round 1) → *show* (the answer
 cards in join order, the same every round; a count of how many answered, never who) → *reveal* →
 *board* (the leaderboard; holding "Show again" shows the photo to everyone and
-stops the clock; when its time is up it waits until every phone holds the next round's
-photo) → *end*. The last photo's reveal goes straight to *end*, and the board before it says
+stops the clock; in its last second, which the host's Next starts when the host decides,
+the reactions rest, so nobody taps a name of the next round; when its time is up it waits
+until every phone holds the next round's photo) → *end*. The last photo's reveal goes straight to *end*, and the board before it says
 only "FINAL ROUND", so the standings stay secret until the podium. "Play again" is
 anyone's: the first tap opens the next game under the same code, the others join it when
 they are done looking at the results. From a group's 3rd game on, the end of a close game

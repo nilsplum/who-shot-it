@@ -299,8 +299,31 @@ describe('rounds', () => {
     expect(manual.room).toMatchObject({ phase: 'board', deadline: null });
     manual.by('Ben', 'next');
     expect(manual.room.phase).toBe('board');
+    // The host's Next starts the board's last second (once); the next photo comes after it.
     manual.by('Ann', 'next');
-    expect(manual.room.game.round).toBe(2);
+    const ends = manual.now + TIMING.boardEndMs;
+    expect(manual.room).toMatchObject({ phase: 'board', deadline: ends, game: { next: true } });
+    expect(timerMs(manual.room)).toBe(TIMING.boardEndMs);
+    manual.wait(TIMING.boardEndMs / 2).by('Ann', 'next');
+    expect(manual.room.deadline).toBe(ends);
+    manual.wait(ends - manual.now - 1);
+    expect(manual.room.phase).toBe('board');
+    manual.wait(1);
+    expect(manual.room.game).toMatchObject({ round: 2, next: false });
+    // An automatic board takes no Next: its time stays as it was.
+    const auto = loadAll(started()).reveal();
+    auto.wait(TIMING.revealMs).by('Ann', 'next');
+    expect(auto.room).toMatchObject({ phase: 'board', deadline: auto.now + TIMING.boardMs, game: { next: false } });
+  });
+
+  test('"Next" while someone holds "Show again": the last second runs in full once they let go', () => {
+    const d = loadAll(started(['Ann', 'Ben', 'Cleo'], { auto: false })).reveal();
+    d.wait(TIMING.revealMs).by('Ben', 'peek', { on: true });
+    d.wait(500).by('Ann', 'next');
+    d.wait(1500).by('Ben', 'peek', { on: false });
+    expect(d.room).toMatchObject({ phase: 'board', deadline: d.now + TIMING.boardEndMs, game: { pausedAt: null } });
+    d.wait(TIMING.boardEndMs);
+    expect(d.room.game.round).toBe(2);
   });
 
   test('"Show again" stops the board\'s clock while anyone holds it, then it runs on from where it stood', () => {
@@ -594,7 +617,7 @@ describe('the end and again', () => {
       d.reveal().wait(TIMING.revealMs);
       expect(d.room.phase).toBe('board');
       expect(referencedPhotoIds(d.room)).toHaveLength(5 - round);
-      d.by('Ann', 'next');
+      d.wait(TIMING.boardMs);
     }
     // The last photo: its reveal, then straight to the end, so the standings stay secret until the podium.
     loadAll(d).reveal().wait(TIMING.revealMs - 1);

@@ -9,12 +9,16 @@ import { REACTIONS, TIMING } from '../../web/shared/config.js';
 import { STORY_MS, medalMoves } from '../../web/js/board.js';
 import { boardScreen } from '../../web/js/views/board.js';
 
-/** The board after round 3 of 10 for `players`: [name, total after the round, points it won], me first. */
-function boardOf(players, state = { loading: null }) {
+/**
+ * The board after round 3 of 10 for `players`: [name, total after the round, points it won],
+ * me first (and host), everyone online; `more` replaces fields of the view.
+ */
+function boardOf(players, state = { loading: null }, more = {}) {
   const view = {
-    phase: 'board', code: 'DRFT', me: { id: 'p0' }, hostId: 'p0', settings: {},
-    players: players.map(([name, score], i) => ({ id: `p${i}`, name, avatar: '🦊', score })),
+    phase: 'board', code: 'DRFT', me: { id: 'p0' }, hostId: 'p0', settings: {}, total: null, waiting: null,
+    players: players.map(([name, score], i) => ({ id: `p${i}`, name, avatar: '🦊', score, connected: true })),
     round: { n: 3, total: 10, photo: 'x', owner: 'p0', results: Object.fromEntries(players.map(([, , points], i) => [`p${i}`, { pick: points ? 'p0' : null, points }])) },
+    ...more,
   };
   return boardScreen({ view }, { reactions: REACTIONS, ...state });
 }
@@ -68,8 +72,17 @@ test('there is no timer bar on the board, only an empty slot that holds the load
   expect(boardOf([['Ana', 500, 500], ['Ben', 0, 0]], { loading: 0.4 }).parts.loading).toContain('role="progressbar"');
 });
 
-test('the story fits its time, and the game goes on 1.5 s after it ends', () => {
+test('the story fits its time, and the game goes on 1.5 s after it ends; the quiet last second lies within that rest', () => {
   expect(STORY_MS).toBeLessThanOrEqual(TIMING.boardStoryMs);
   expect(TIMING.boardRestMs).toBe(1500);
   expect(TIMING.boardMs).toBe(TIMING.boardStoryMs + TIMING.boardRestMs);
+  expect(TIMING.boardEndMs).toBeLessThanOrEqual(TIMING.boardRestMs);
+});
+
+test('the reactions sit in the wrapper that falls quiet; Next greys out once the board\'s last second runs', () => {
+  const board = boardOf([['Ana', 500, 500], ['Ben', 0, 0]]);
+  expect(board.layout).toMatch(/inert:pointer-events-none[^"]*" data-reactions><div[^>]*data-sideways/);
+  const host = (more) => boardOf([['Ana', 500, 500], ['Ben', 0, 0]], { loading: null }, { settings: { auto: false }, ...more }).parts.next;
+  expect(host({ total: null, waiting: null })).not.toContain('disabled');
+  expect(host({ total: TIMING.boardEndMs, waiting: null })).toContain('disabled');
 });

@@ -60,7 +60,8 @@
  * - Rendering: `screen()` picks the view for the current state and `createPainter`
  *   repaints only what changed, four times a second and after every change, right on each
  *   second of the 3-2-1 (`paintStart`, which keeps its film leader on the room's clock with
- *   `countdown.js`), and the moment the room's timer ends. The timer bar is one animation
+ *   `countdown.js`), the moment the room's timer ends, and the moment the leaderboard's
+ *   reactions fall quiet before the next photo (`syncQuiet`). The timer bar is one animation
  *   per timer that the browser runs by itself (`syncBar`), pinned to that moment on the
  *   server's clock (`clock.js`, learned from every view), over the timer's length the view
  *   carries (`total`). The arrow
@@ -356,6 +357,7 @@ function render() {
   if (changed.includes('nudge')) fitNudge(document.querySelector('[data-part="nudge"]'));
   // In the same task as the paint, so no frame shows a bar or an arrow that does not fit.
   syncBar();
+  syncQuiet();
   for (const row of $('app').querySelectorAll('[data-sideways]')) syncRow(row);
   // Another screen: the podium's light (sparks, fireworks) belongs to the one before.
   if (changed.includes('layout')) clearSparks();
@@ -420,6 +422,28 @@ function syncBar() {
     shrink.startTime = end - total;
     pinnedEnd = end;
   }
+}
+
+/** The paint due when the leaderboard's reactions fall quiet (`syncQuiet`). */
+let quietSoon = 0;
+
+/**
+ * The leaderboard's reactions fall quiet before the next photo, because its answer cards
+ * appear where they sit: in the board's last second (`TIMING.boardEndMs`; the host's Next
+ * starts it when the host decides) and while the board waits for the phones' photos (the
+ * next round may come any moment then). `inert` on their wrapper fades them and takes their
+ * taps (`views/board.js`). It follows the room's clock like the timer bar: one timer for the
+ * moment the second starts, renewed with every paint, so it lands on time on every phone.
+ */
+function syncQuiet() {
+  clearTimeout(quietSoon);
+  const row = $('app').querySelector('[data-reactions]');
+  const v = session.view;
+  if (!row || !v || v.phase !== 'board') return;
+  const left = leftNow();
+  const quiet = Boolean(v.waiting) || (left !== null && left <= TIMING.boardEndMs);
+  row.toggleAttribute('inert', quiet);
+  if (!quiet && left !== null && !v.paused) quietSoon = setTimeout(render, left - TIMING.boardEndMs + 1);
 }
 
 // ---------- Room ----------

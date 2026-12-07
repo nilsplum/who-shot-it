@@ -408,6 +408,15 @@ export const TIMING = {
   boardRestMs: BOARD_REST_MS,
   /** How long the leaderboard stays when "Next round" is automatic: its story, then the rest (paused while someone holds "Show again"). */
   boardMs: BOARD_STORY_MS + BOARD_REST_MS,
+  /**
+   * The leaderboard's last second before the next photo: the reactions fade away and take no
+   * taps (`web/js/main.js`), because the next round's answer cards appear where they sit and
+   * a finger still tapping emojis would pick a name by accident. With automatic rounds it is
+   * the end of the rest (`boardMs` stays as it is, so the game's rhythm does not change);
+   * when the host decides, their "Next" starts it (`rules.js` `next`). At most the rest, so
+   * the story always ends before it.
+   */
+  boardEndMs: 1000,
   /** A "Show again" hold ends by itself this long after the app last renewed it (a lost connection). */
   peekHoldMs: 2500,
   /**
