@@ -42,9 +42,11 @@
  *   every phone still on those results asks the phone for the store's own rating window
  *   (`startPodium`, `review.js`, `phone.askForRating`), at most once while the app runs. "How
  *   to play" carries a quiet link to the store's review page instead (`RATE_LINK`).
- * - Photo access is asked once ("Continue", then the phone's own question) and checked
- *   again whenever the app comes back to the front, since the player may have changed
- *   it in the phone's settings. Whenever the app may read photos (from its start, once the
+ * - Photo access: the lobby's photo card leads to all photos (`phone.allPhotosWay`: the
+ *   phone's own question after "Continue" while the phone still shows it, else the app's page
+ *   in its settings). The app checks again whenever it comes back to the front, since the
+ *   player may have changed it there, and takes every answer one way (`applyAccess`: a change
+ *   starts the photos over). Whenever the app may read photos (from its start, once the
  *   terms are accepted), the photo bucket fills by itself (`photos.startPhotos`), for the
  *   room's "Which photos" and "Photos per player" or this phone's own settings, and rests
  *   while a game runs (`syncPhotoNeeds`).
@@ -103,7 +105,7 @@ import { RoomSocket } from './connection.js';
 import { cut, nextNumberIn, onTheClock } from './countdown.js';
 import { startEffect, stopEffects } from './effects.js';
 import { FADE, endIntro, playIntro } from './intro.js';
-import { askForRating, askPhotoAccess, buzz, inApp, keepAwake, onBack, onInvite, onResume, openSettings, photoAccess, platform, share, updateLink } from './phone.js';
+import { allPhotosWay, askForRating, askPhotoAccess, buzz, inApp, keepAwake, onBack, onInvite, onResume, openSettings, photoAccess, platform, share, updateLink } from './phone.js';
 import { chosenBlobs, heldLayers, holdPhoto, leaveSet, photos, resetPhotos, roll, setNeeds, startPhotos, swap } from './photos.js';
 import { playPodium } from './podium.js';
 import { playReveal } from './reveal.js';
@@ -213,7 +215,7 @@ function startShare(v) {
 // ---------- Rendering ----------
 
 function context() {
-  return { device, session, view: session.view, flagLeft: clock.left(flagTimer), nudge: nudgeAt(session.view, session.nudge, performance.now()), rateLink: RATE_LINK, updateLink: UPDATE_LINK, newer: newerOut() };
+  return { device, session, view: session.view, flagLeft: clock.left(flagTimer), nudge: nudgeAt(session.view, session.nudge, performance.now()), rateLink: RATE_LINK, updateLink: UPDATE_LINK, newer: newerOut(), allPhotos: allPhotosWay(session.access) };
 }
 
 function screen() {
@@ -594,7 +596,7 @@ function onMessage(msg) {
   if (inLobby(v) && !v.me.onResults) session.shown.clear();
   if (v.phase === 'show' && !session.shownAt[v.round.photo]) session.shownAt[v.round.photo] = performance.now();
   // Sheets that no longer fit close by themselves.
-  if (!inLobby(v) && ['settings', 'invite'].includes(session.sheet)) session.sheet = null;
+  if (!inLobby(v) && ['settings', 'invite', 'photos'].includes(session.sheet)) session.sheet = null;
   if (!inRound(v) && session.sheet === 'leave') session.sheet = null;
   // The report sheet belongs to the photo this phone flagged: it closes when that photo is
   // gone (deleted by itself after the wait, or by someone), its round is over, or someone
@@ -696,22 +698,31 @@ function dealIfNeeded() {
   if (stale || (!photos.rolling && !photos.chosen.length && !photos.empty)) roll(size, filter, render);
 }
 
-/**
- * Asks the phone what the app may read (never with a question: that stays with "Continue");
- * a change since last time starts over. The photo bucket fills whenever it may.
- */
+/** Asks the phone what the app may read, never with a question (that stays with "Continue"). */
 async function checkAccess() {
   if (!inApp() || checkingAccess) return;
   checkingAccess = true;
+  let access = 'denied';
   try {
-    const access = await photoAccess();
-    if (access !== session.access || photos.empty) resetPhotos();
-    session.access = access;
+    access = await photoAccess();
   } catch {
-    session.access = 'denied';
+    // No answer: nothing is read, and the photo card shows the way through the settings.
   } finally {
     checkingAccess = false;
   }
+  applyAccess(access);
+}
+
+/**
+ * Takes the phone's word on photo access, from a check (`checkAccess`) or its question (action
+ * `allow`): a change since last time starts the photos over (all photos instead of some deal
+ * a fresh set), the photo bucket fills whenever the app may read, and the "Why all photos?"
+ * sheet closes once there is nothing left to share.
+ */
+function applyAccess(access) {
+  if (access !== session.access || photos.empty) resetPhotos();
+  session.access = access;
+  if (access === 'full' && session.sheet === 'photos') session.sheet = null;
   startPhotos(canReadPhotos(), render);
   dealIfNeeded();
   render();
@@ -939,12 +950,10 @@ const ACTIONS = {
   invite: () => openSheet('invite'),
   share: shareInvite,
   async allow() {
-    session.access = await askPhotoAccess().catch(() => 'denied');
-    startPhotos(canReadPhotos(), render);
-    dealIfNeeded();
-    render();
+    applyAccess(await askPhotoAccess().catch(() => 'denied'));
   },
   opensettings: openSettings,
+  whyphotos: () => openSheet('photos'),
   guess: () => sayYes('guess'),
   no: () => {
     const v = session.view;

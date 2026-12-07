@@ -60,14 +60,49 @@ export function codeFromLink(link) {
 
 // ---------- Photos ----------
 
-/** 'full', 'limited' (the player shared only some photos), 'denied' or 'ask' (never asked). */
+/**
+ * 'full', 'limited' (the player shared only some photos), 'denied' or 'ask' (the phone's
+ * question can still come: never answered, or on Android refused once).
+ */
 export async function photoAccess() {
   return (await plugin('Phone').photoAccess()).access;
 }
 
-/** Shows the phone's own permission question (only possible while the answer is 'ask'). */
+/**
+ * Shows the phone's own permission question wherever the phone still shows it
+ * (`allPhotosWay`), and answers the access after it (unchanged where it showed nothing).
+ */
 export async function askPhotoAccess() {
   return (await plugin('Phone').requestPhotoAccess()).access;
+}
+
+/**
+ * The way to all photos on each platform: the phone's own words on the button of its
+ * question that shares all photos (`question`), the buttons on the app's page in its
+ * settings that lead to the same (`settings`), and the access besides 'ask' at which the
+ * phone shows its question again (`askAgain`). The iPhone asks only once; after that only
+ * Settings turns all photos on. Android asks again after one "Don't allow" (the plugin
+ * reports 'ask' until it was refused twice) and, from Android 14, while only some photos are
+ * shared: its question then offers "Allow all" again (PhonePlugin.java `requestPhotoAccess`).
+ * The words are the phones' English ones; a phone set to another language shows its own
+ * words for the same buttons.
+ */
+const ALL_PHOTOS = {
+  ios: { askAgain: [], question: ['Allow Full Access'], settings: ['Photos', 'Full Access'] },
+  android: { askAgain: ['limited'], question: ['Allow all'], settings: ['Permissions', 'Photos and videos', 'Allow all'] },
+};
+
+/**
+ * How this phone gets to all photos from `access` (`photoAccess`): `{ ask, tap }`. With
+ * `ask`, through the phone's own question (`askPhotoAccess`), else through the app's page
+ * in the phone's settings (`openSettings`); `tap` is what to tap there, in order. The
+ * lobby's photo card and the "Why all photos?" sheet show it. The website never asks for
+ * photos, so anything but Android gets the iPhone's way.
+ */
+export function allPhotosWay(access, on = platform()) {
+  const phone = ALL_PHOTOS[on] || ALL_PHOTOS.ios;
+  const ask = access === 'ask' || phone.askAgain.includes(access);
+  return { ask, tap: ask ? phone.question : phone.settings };
 }
 
 /** The plugin's base64 JPEG as a Blob. A plain loop: it runs for every preview and photo, and
@@ -110,7 +145,7 @@ export async function photo(id, { download = true } = {}) {
   return jpegBlob(answer.data);
 }
 
-/** Opens this app's page in the phone's settings (to turn photo access on). */
+/** Opens this app's page in the phone's settings (to turn all photos on, `allPhotosWay`). */
 export function openSettings() {
   plugin('Phone').openSettings().catch(() => {});
 }

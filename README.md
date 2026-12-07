@@ -160,6 +160,8 @@ app", store links), `/legal` the legal texts.
 ## Troubleshooting
 
 - A script says what is missing and how to fix it (`scripts/helpers/preflight.sh`).
-- No photos are dealt: the player turned photo access off; the app shows "Open settings".
-- "Only some photos are shared": the player allowed only selected photos; the link opens the
-  app's settings to share all.
+- No photos are dealt: the player turned photo access off, or shared only some photos and
+  none the game can use; the card names what to tap ("Open settings", or on Android the
+  phone's question again).
+- "Share all photos ›": the player shared only some photos; the game plays with those, and
+  the link explains why all and how ("Why all photos?").

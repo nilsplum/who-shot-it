@@ -1,7 +1,8 @@
 /**
  * The bottom sheets: settings (with a "?" explanation per setting), how to play (with the
  * quiet "⭐ Rate the game" link: the player's own choice, so a plain link to the store's
- * review page, never a prompt), avatar picker, invite (QR and share), and the confirmations for leaving, reporting a photo
+ * review page, never a prompt), "Why all photos?" (with what happens to them), avatar
+ * picker, invite (QR and share), and the confirmations for leaving, reporting a photo
  * (opened by ⚑: the others wait while it is open, and Delete counts down to the room's own
  * deletion, `flagLeft` from `main.js`), removing or blocking a player, "Is everyone here?" on the
  * last player's phone before their Yes starts a group's first game, and "Update to play"
@@ -25,7 +26,7 @@
 import { APP, SETTINGS, TIMING } from '../../shared/config.js';
 import { serverUrl } from '../api.js';
 import { qrSvg } from '../qr.js';
-import { avatar, canRemove, esc, steps } from '../ui.js';
+import { avatar, canRemove, esc, photoWay, steps } from '../ui.js';
 import { legalLink } from './home.js';
 
 /** The settings on screen: the room's in a game, else this phone's for the next game. */
@@ -34,6 +35,8 @@ export function shownSettings({ view, device }) {
 }
 
 const title = (text) => `<h2 class="mt-0.5 mb-3.5 text-center font-display text-3xl font-extrabold">${text}</h2>`;
+/** A headline within a sheet's explanation. */
+const heading = (text) => `<h3 class="mt-1 text-center font-display text-xl font-extrabold">${text}</h3>`;
 const text = (html) => `<p class="mb-3.5 text-center leading-snug text-muted">${html}</p>`;
 /** A sheet's buttons, one under the other. */
 const buttons = (...html) => `<div class="flex flex-col gap-2.5">${html.join('')}</div>`;
@@ -78,6 +81,26 @@ function helpBody(c) {
   ${rateLink(c.rateLink)}
   <div class="link underline">${legalLink()}</div>`;
 }
+
+/**
+ * "Why all photos?": why the game asks for all of them in one line, and under "Your privacy"
+ * what happens to them in three, the privacy page's own promises in a few words
+ * (web/legal.html: "Your photos", "How long we keep it", "Who receives it"; a change there
+ * changes these lines). Then the way to all photos from where this phone stands
+ * (`ui.photoWay`) and the privacy page. Opened by "Why all photos?" on the lobby's photo card
+ * and by "Share all photos ›" while only some are shared; it closes by itself once all are
+ * (`main.js` `applyAccess`).
+ */
+const photosBody = ({ allPhotos }) => `${title('Why all photos?')}
+  ${steps([['🎲', 'The game picks at random from all of them, so every game is new.']])}
+  ${heading('Your privacy')}
+  ${steps([
+    ['📱', 'It picks them on your phone. Nothing leaves it before you tap Yes.'],
+    ['👥', 'Then only those go to the players in your game, smaller and without location.'],
+    ['🗑️', 'Each one is stored in the EU and deleted right after its round.'],
+  ])}
+  ${photoWay(allPhotos)}
+  <div class="link underline">${legalLink()}</div>`;
 
 /** Every avatar, in the order shuffled when the sheet opened (`session.avatarOrder`); the chosen one is marked. */
 function avatarBody({ device, session }) {
@@ -168,6 +191,7 @@ export function sheetScreen(c) {
   const bodies = {
     settings: () => settingsBody(c),
     help: () => helpBody(c),
+    photos: () => (inRoom ? photosBody(c) : ''),
     avatar: () => avatarBody(c),
     invite: () => (inRoom ? inviteBody(c) : ''),
     leave: () => LEAVE,

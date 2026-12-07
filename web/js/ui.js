@@ -2,9 +2,9 @@
  * Shared UI building blocks: HTML escaping, avatars (and how an offline player looks, who
  * may remove them, and the button that opens "Remove?"), the top bar and its buttons, the
  * logo with the big title, the two ways to show a wait (the spinner and the progress bar),
- * the timer bar, the streak's badge, the list of rules or steps, the quiet scrollbars, the
- * one toast, the row that scrolls sideways with its arrow (the lobby's players, the
- * reactions), and the reaction row with its floating emojis.
+ * the timer bar, the streak's badge, the list of rules or steps, the way to all photos, the
+ * quiet scrollbars, the one toast, the row that scrolls sideways with its arrow (the lobby's
+ * players, the reactions), and the reaction row with its floating emojis.
  *
  * Mechanisms: every view (`web/js/views/`) builds HTML strings with these helpers;
  * `web/js/main.js` paints them. All transient feedback goes through `toast`; confirmations
@@ -183,6 +183,21 @@ export function streakBadge(n, size = 'normal') {
 /** A few rules or steps, each with an emoji in front (the terms, "How to play"); the texts are HTML. */
 export const steps = (items) =>
   `<ul class="mb-4">${items.map(([icon, text]) => `<li class="flex items-start gap-3 py-2 leading-snug"><span class="text-3xl leading-none">${icon}</span>${text}</li>`).join('')}</ul>`;
+
+/**
+ * The way to all photos (`phone.allPhotosWay`), the same on the lobby's photo card and in the
+ * "Why all photos?" sheet: what to tap next, in the phone's own words framed like the buttons
+ * they name and in order ("Photos › Full Access"), and the big button that goes there:
+ * "Continue" to the phone's question, or "Open settings". Apple wants a screen before its
+ * question to lead straight to it, so that button says Continue and does nothing else.
+ */
+export function photoWay(way) {
+  const words = way.tap.map((w) => `<b class="rounded-md border-[1.5px] border-yellow px-1.5 py-px whitespace-nowrap text-yellow">${esc(w)}</b>`).join(' <span aria-hidden="true">›</span> ');
+  const button = way.ask
+    ? '<button class="btn mt-3 bg-yellow text-dark" data-act="allow">Continue</button>'
+    : '<button class="btn mt-3 bg-yellow text-dark" data-act="opensettings">Open settings</button>';
+  return `<p class="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm text-muted">${way.ask ? 'Next, tap' : 'In Settings, tap'} ${words}</p>${button}`;
+}
 
 /**
  * Scrollbars that show only while their list scrolls (`scrollbar-quiet` in styles/app.css):

@@ -62,6 +62,9 @@ public class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve(["access": accessName(PHPhotoLibrary.authorizationStatus(for: .readWrite))])
     }
 
+    /// Shows the iPhone's question wherever iOS still shows it: only before the first answer.
+    /// After that iOS answers the access as it is (all photos only in Settings), unlike
+    /// Android, which asks again while only some photos are shared (PhonePlugin.java).
     @objc func requestPhotoAccess(_ call: CAPPluginCall) {
         PHPhotoLibrary.requestAuthorization(for: .readWrite) { status in
             call.resolve(["access": self.accessName(status)])

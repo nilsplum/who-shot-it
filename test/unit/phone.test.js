@@ -1,13 +1,13 @@
 /**
  * The pure parts of the app's phone bridge (web/js/phone.js): where the server is, seen
  * from each place the page runs and for each environment a build is made for, where a build
- * gets a newer version, and which invite links open a game.
+ * gets a newer version, which invite links open a game, and each phone's way to all photos.
  */
 import { describe, expect, test } from 'vitest';
 import { APP, ENVIRONMENTS, SERVER } from '../../web/shared/config.js';
 import { ENVIRONMENT } from '../../web/js/environment.js';
 import environmentJs from '../../web/js/environment.js?raw';
-import { codeFromLink, serverOrigin, updateLink } from '../../web/js/phone.js';
+import { allPhotosWay, codeFromLink, serverOrigin, updateLink } from '../../web/js/phone.js';
 
 const SITE = ENVIRONMENTS.production.origin;
 
@@ -53,5 +53,25 @@ describe('invite links', () => {
     expect(codeFromLink(`${SITE}/legal`)).toBeNull();
     expect(codeFromLink('otherapp://join/ABCD')).toBeNull();
     expect(codeFromLink(null)).toBeNull();
+  });
+});
+
+describe('the way to all photos', () => {
+  test('before the first answer, the phone\'s own question, with its button for all photos', () => {
+    expect(allPhotosWay('ask', 'ios')).toEqual({ ask: true, tap: ['Allow Full Access'] });
+    expect(allPhotosWay('ask', 'android')).toEqual({ ask: true, tap: ['Allow all'] });
+  });
+
+  test('the iPhone asks only once: after "Select" or "Don\'t Allow", only its settings turn all photos on', () => {
+    for (const access of ['limited', 'denied']) expect(allPhotosWay(access, 'ios')).toEqual({ ask: false, tap: ['Photos', 'Full Access'] });
+  });
+
+  test('Android asks again while only some photos are shared; once refused for good, its settings', () => {
+    expect(allPhotosWay('limited', 'android')).toEqual({ ask: true, tap: ['Allow all'] });
+    expect(allPhotosWay('denied', 'android')).toEqual({ ask: false, tap: ['Permissions', 'Photos and videos', 'Allow all'] });
+  });
+
+  test('the website never asks for photos: anything but Android gets the iPhone\'s way', () => {
+    expect(allPhotosWay('ask', 'web')).toEqual(allPhotosWay('ask', 'ios'));
   });
 });

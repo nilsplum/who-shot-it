@@ -3,19 +3,22 @@
  * player's own photos: n random ones from the phone, "Play with these?" Yes / "No →".
  *
  * Mechanisms: shown in the `lobby` and `countdown` phases. `main.js` deals the photos by
- * itself as soon as the app may read them (`photos.roll`); the first time, the player is
- * asked once ("Continue" shows the phone's own question), and if access is off, "Open
- * settings" leads to the switch. The game starts by itself when everyone said "Yes"
- * (server rule `everyoneSaidYes`). The player whose Yes would start it sees a stamped START
- * on their Yes (`nudge.startsWith`); in a group's first game that Yes asks "Is everyone
- * here?" on their phone first (the 'start' sheet, `main.js` `sayYes`). Only when everyone
- * said Yes without that (the last one left or was removed, two at once, an older app) does
- * every phone ask (`views/overlays.js`), and after a No "Start now" appears at the bottom
- * while it can start the game (`startNow`). The start (its film leader: the loading, the
- * 3-2-1) is an overlay (`views/overlays.js`). Tapping the code opens the invite sheet,
- * tapping the settings summary opens the settings sheet (read-only for everyone but the
- * host), and tapping a player opens "Remove?" (the host may remove anyone, everyone a player
- * who is offline; nobody is removed for being offline).
+ * itself as soon as the app may read them (`photos.roll`). Until then the photo card leads to
+ * all photos (`c.allPhotos`, `phone.allPhotosWay`): which of the phone's buttons to tap and
+ * "Continue" to its own question while the phone still shows it, else the taps in the phone's
+ * settings and "Open settings"; its "Why all photos?" opens the sheet that says why and what
+ * happens to the photos (`views/sheets.js`). With only some photos shared the game plays with
+ * those, and a quiet "Share all photos ›" opens that sheet. The game starts by itself when
+ * everyone said "Yes" (server rule `everyoneSaidYes`). The player whose Yes would start it
+ * sees a stamped START on their Yes (`nudge.startsWith`); in a group's first game that Yes
+ * asks "Is everyone here?" on their phone first (the 'start' sheet, `main.js` `sayYes`).
+ * Only when everyone said Yes without that (the last one left or was removed, two at once,
+ * an older app) does every phone ask (`views/overlays.js`), and after a No "Start now"
+ * appears at the bottom while it can start the game (`startNow`). The start (its film
+ * leader: the loading, the 3-2-1) is an overlay (`views/overlays.js`). Tapping the code
+ * opens the invite sheet, tapping the settings summary opens the settings sheet (read-only
+ * for everyone but the host), and tapping a player opens "Remove?" (the host may remove
+ * anyone, everyone a player who is offline; nobody is removed for being offline).
  *
  * The players: a small pill each, its border always 2 px (so nothing shifts): green when
  * ready, dashed grey while the game waits for them to be ready, red and glowing slowly with
@@ -56,7 +59,7 @@
 import { SETTINGS, normalizeSettings } from '../../shared/config.js';
 import { NUDGE, bulgeRows, startsWith } from '../nudge.js';
 import { photos } from '../photos.js';
-import { HELP_BUTTON, LEAVE_BUTTON, OFFLINE_LOOK, SPINNER, avatar, colourOf, esc, removable, sidewaysRow, topBar } from '../ui.js';
+import { HELP_BUTTON, LEAVE_BUTTON, OFFLINE_LOOK, SPINNER, avatar, colourOf, esc, photoWay, removable, sidewaysRow, topBar } from '../ui.js';
 
 const label = (key, value) => {
   const setting = SETTINGS.find((s) => s.key === key);
@@ -142,12 +145,16 @@ const withoutPhotos = '<button class="link" data-act="guess">Play without photos
 /** The dashed card that stands in for the photos while there are none to show. */
 const PICK = 'w-full rounded-3xl border-2 border-dashed border-line-strong px-4 py-6.5 text-center';
 
-/** The card shown instead of photos: why, and the one thing to tap. */
-function card(icon, title, text, button) {
-  return `<div class="${PICK}"><div class="text-6xl">${icon}</div><b class="mt-2 block text-2xl">${title}</b><small class="mt-1 block text-sm text-muted">${text}</small>${button}</div>${withoutPhotos}`;
+/** The card shown instead of photos: an icon, a title, and what to know or do (`body`, HTML). */
+function card(icon, title, body) {
+  return `<div class="${PICK}"><div class="text-6xl">${icon}</div><b class="mt-2 block text-2xl">${title}</b>${body}</div>${withoutPhotos}`;
 }
 
-const mainButton = (act, text) => `<button class="btn mt-4 bg-yellow text-dark" data-act="${act}">${text}</button>`;
+/** A quiet line on that card. */
+const line = (text) => `<small class="mt-1 block text-sm text-muted">${text}</small>`;
+
+/** The question a wary player has, as a small button on the card: it opens the "Why all photos?" sheet. */
+const WHY = '<button class="pill mx-auto mt-3" data-act="whyphotos">Why all photos?</button>';
 
 /**
  * START, stamped onto the Yes of the player whose Yes would start the game: dark, extra bold,
@@ -172,7 +179,8 @@ function actions(view) {
 }
 
 /** The player's photo area as its five parts: `{ title, pick, note, actions, links }` (empty ones are ''). */
-function mine({ view, session }) {
+function mine(c) {
+  const { view, session } = c;
   const me = view.me;
   const parts = { title: '', pick: '', note: '', actions: '', links: '' };
   // "✓ Ready" big, so it reads across the table; "Change" a small step aside (`pill`).
@@ -189,9 +197,8 @@ function mine({ view, session }) {
     return { ...parts, pick: grid(tiles, view.settings.photos), note: ready };
   }
   if (photos.chosen.length) {
-    const limited = session.access === 'limited'
-      ? '<button class="link" data-act="opensettings">Only some photos are shared. Share all ›</button>'
-      : '';
+    // Only some photos shared: a quiet offer that never stands in the way (its sheet shows how).
+    const limited = session.access === 'limited' ? '<button class="link" data-act="whyphotos">Share all photos ›</button>' : '';
     return {
       title: '<h2 class="mb-3 text-center font-display text-2xl font-extrabold short:mb-2 short:text-xl">Play with these?</h2>',
       note: '',
@@ -200,19 +207,19 @@ function mine({ view, session }) {
       links: `${limited}${withoutPhotos}`,
     };
   }
-  if (session.access === 'ask') {
-    return { ...parts, pick: card('🖼️', 'Your photos', 'The game picks a few random photos from your phone. You see them first.', mainButton('allow', 'Continue')) };
-  }
-  if (session.access === 'denied') {
-    return { ...parts, pick: card('🔒', 'Photos are turned off', 'Allow photos for this app in your phone’s settings.', mainButton('opensettings', 'Open settings')) };
+  // Nothing to show yet, or nothing the app may read: the card leads to all photos. While the
+  // phone still shows its own question, "Your photos" with the button to tap in it; else
+  // (refused, or only some shared and none of them usable) the taps in the phone's settings.
+  if (session.access === 'ask' || session.access === 'denied' || (session.access === 'limited' && photos.empty)) {
+    const way = c.allPhotos;
+    const pick = way.ask
+      ? card('🖼️', 'Your photos', `${line('Picked at random. You see them first.')}${photoWay(way)}${WHY}`)
+      : card('🔒', 'Allow all photos', `${photoWay(way)}${WHY}`);
+    return { ...parts, pick };
   }
   if (photos.empty) {
-    const limited = session.access === 'limited';
     const filtered = normalizeSettings(view.settings).filter !== 'all';
-    const why = limited ? 'Share more photos with this app in your phone’s settings.'
-      : filtered ? 'None of the photos here fit “Which photos” in the game settings.'
-        : 'This phone has no photos the game can use.';
-    return { ...parts, pick: card('🔍', 'No photos found', why, limited ? mainButton('opensettings', 'Open settings') : '') };
+    return { ...parts, pick: card('🔍', 'No photos found', line(filtered ? 'None of the photos here fit “Which photos” in the game settings.' : 'This phone has no photos the game can use.')) };
   }
   return { ...parts, pick: `<div class="${PICK}">${SPINNER}<p class="mt-3 text-sm text-muted">Picking photos…</p></div>` };
 }

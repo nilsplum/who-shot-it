@@ -2,13 +2,17 @@
  * A stand-in for the store apps' native `Phone` plugin (web/js/phone.js), so the
  * end-to-end tests play the real app UI in a browser. Each test phone gets the fixture
  * photos as its "library"; photo access starts as "ask" and becomes "full" when the app
- * asks, like a player tapping "Allow all" on a real phone. A stand-in for Capacitor's
+ * asks, like a player tapping "Allow all" on a real phone (or what `answers` says the player
+ * taps, "limited" sharing the first `selected` photos), the question showing again only where
+ * the real phone shows it (`phone.allPhotosWay`); "Open settings" comes back with what the
+ * player turned on there (`settings`, through a stand-in for Capacitor's App plugin and its
+ * `resume`). A stand-in for Capacitor's
  * Haptics plugin writes down what the phone would feel (`window.felt`: an impact's
  * strength, or a vibration as "120 ms"), and every big version the app asks for
  * (`window.pulled`, with its `download` switch), how many previews it was handed
  * (`window.previewed`) and how often the app asked for the store's rating window
- * (`window.rated`). It says it is an iPhone (Capacitor's `getPlatform`), so "How to play"
- * shows the App Store's review link. Everything else of the app (screens, sockets, uploads,
+ * (`window.rated`). It says it is an iPhone (Capacitor's `getPlatform`; `platform` makes it an
+ * Android phone), so "How to play" shows the App Store's review link. Everything else of the app (screens, sockets, uploads,
  * server) is the real thing.
  *
  * By default the stand-in is instant and its photos are tiny, which keeps the game tests
@@ -73,12 +77,16 @@ export function realPhone(size = 400) {
  * screenshot; the library has `size` photos (the given ones repeat). A photo serves as its
  * own preview and upload unless `preview` is given (every preview then is that JPEG, as a
  * real phone hands over small ones). `previewMs` and `photoMs` are how long the phone takes
- * per preview and per big version; `access` is the photo access at the start; with `cloud`,
+ * per preview and per big version; `access` is the photo access at the start, `answers` what
+ * the player taps in the phone's question, in order (then "full"), `selected` how many photos
+ * "limited" shares, `settings` what the player turns on in the settings, `platform` 'ios' or
+ * 'android'; with `cloud`,
  * every `every`th photo is kept only in iCloud: its big version fails without the download
  * and takes `ms` longer with it, like the iPhone plugin's `photo`.
  */
-export function installFakePhone({ photos, size = photos.length, preview = null, previewMs = 0, photoMs = 0, access: initial = 'ask', cloud = null }) {
+export function installFakePhone({ photos, size = photos.length, preview = null, previewMs = 0, photoMs = 0, access: initial = 'ask', answers = [], selected = 0, settings = 'full', platform = 'ios', cloud = null }) {
   let access = initial;
+  const resumed = [];
   window.felt = [];
   /** Every big version the app asked for, and whether it allowed a download: { id, download }. */
   window.pulled = [];
@@ -90,18 +98,20 @@ export function installFakePhone({ photos, size = photos.length, preview = null,
     return { id: `photo-${i + 1}`, data: typeof p === 'string' ? p : p.data, screenshot: Boolean(p.screenshot), inCloud: Boolean(cloud) && (i + 1) % cloud.every === 0 };
   });
   window.Capacitor = {
-    getPlatform: () => 'ios',
+    getPlatform: () => platform,
     Plugins: {
       Phone: {
         photoAccess: async () => ({ access }),
+        // The phone's question shows before the first answer, and on Android again while only
+        // some photos are shared (PhonePlugin.java); otherwise the access stays as it is.
         requestPhotoAccess: async () => {
-          access = 'full';
+          if (access === 'ask' || (platform === 'android' && access === 'limited')) access = answers.shift() || 'full';
           return { access };
         },
         randomPhotos: async ({ count, exclude }) => {
-          if (access === 'ask') return { photos: [] };
+          const readable = access === 'full' ? library : access === 'limited' ? library.slice(0, selected) : [];
           const skip = new Set(exclude);
-          const free = library.filter((p) => !skip.has(p.id)).sort(() => Math.random() - 0.5).slice(0, count);
+          const free = readable.filter((p) => !skip.has(p.id)).sort(() => Math.random() - 0.5).slice(0, count);
           await wait(previewMs * free.length);
           window.previewed += free.length;
           return { photos: free.map((p) => ({ id: p.id, data: preview || p.data, screenshot: p.screenshot })) };
@@ -114,11 +124,22 @@ export function installFakePhone({ photos, size = photos.length, preview = null,
           if (!found) throw new Error('unreadable');
           return { id, data: found.data };
         },
-        openSettings: async () => {},
+        // The player turns on `settings` there and comes back to the app.
+        openSettings: async () => {
+          access = settings;
+          setTimeout(() => resumed.forEach((callback) => callback()), 50);
+        },
         keepAwake: async () => {},
         requestReview: async () => {
           window.rated += 1;
         },
+      },
+      App: {
+        addListener: (event, callback) => {
+          if (event === 'resume') resumed.push(callback);
+        },
+        getLaunchUrl: async () => null,
+        minimizeApp: async () => {},
       },
       Haptics: {
         impact: async ({ style }) => {

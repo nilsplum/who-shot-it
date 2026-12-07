@@ -25,8 +25,10 @@
  * before it too, and the bubble for a last player with the longest name): nothing scrolls
  * the page, the lobby's photos are as wide as No and Yes, its players take two rows that
  * their arrow pages through (turning at each end), and the reaction row shows whole
- * buttons. Then "Which photos" on a phone with screenshots and a chat full of text, the
- * swaps (the turn to the swaps left, ✕ at none, a refused tap), the hold and "No →"'s slide
+ * buttons. Then "Which photos" on a phone with screenshots and a chat full of text, photo
+ * access (the card naming the phone's button to tap, "Why all photos?" with the privacy in a
+ * few words, and after "Select" the way on to all photos: the iPhone's settings, Android's
+ * question again), the swaps (the turn to the swaps left, ✕ at none, a refused tap), the hold and "No →"'s slide
  * in the photo choice ("How to play" explaining them, with its quiet "⭐ Rate the game"), the
  * version gate (a newer version out: "✨ Update" on the start screen; too old: "Update to
  * play", only on Create game or Join, from the gate the app knows or from the server's own
@@ -42,9 +44,13 @@ import { RATING } from '../../web/js/review.js';
 import { addBots } from './bots.js';
 import { library, newPhone, skipOpening } from './fake-phone.js';
 
-/** Opens the app on a new phone with `photos` as its library: terms accepted, name typed; `options` as for `newPhone` (a viewport). */
-async function openApp(browser, name, photos = library, options = {}) {
-  const page = await newPhone(browser, { photos }, options);
+/**
+ * Opens the app on a new phone: terms accepted, name typed. `phone` is its photo library, or
+ * its whole setup (`installFakePhone`: photos, answers, platform…); `options` as for
+ * `newPhone` (a viewport).
+ */
+async function openApp(browser, name, phone = library, options = {}) {
+  const page = await newPhone(browser, Array.isArray(phone) ? { photos: phone } : phone, options);
   await page.goto('/');
   await skipOpening(page);
   await page.getByRole('button', { name: 'I agree, let’s play' }).click();
@@ -675,6 +681,52 @@ test('"Which photos" leaves out photos full of text, and screenshots if asked', 
   await expect(tiles).toHaveCount(2);
   await choose('All');
   await expect(tiles).toHaveCount(4);
+});
+
+test('photo access: the card names the button to tap; "Why all photos?" answers, privacy included; after "Select", the way on to all photos (iPhone: Settings, Android: its question again)', async ({ browser }) => {
+  // An iPhone whose player taps "Select" in the phone's question and picks nothing.
+  const iphone = await openApp(browser, 'Ann', { photos: library, answers: ['limited'], selected: 0 });
+  await iphone.getByRole('button', { name: 'Create game' }).click();
+  await iphone.getByRole('button', { name: 'Start game' }).click();
+  const card = iphone.locator('[data-part="pick"]');
+  await expect(card).toContainText('Your photos');
+  await expect(card).toContainText('Next, tap Allow Full Access');
+  // "Why all photos?": the one reason, what happens to the photos, and the same way on.
+  await card.getByRole('button', { name: 'Why all photos?' }).click();
+  const sheet = iphone.getByRole('dialog');
+  await expect(sheet.getByRole('heading', { name: 'Why all photos?' })).toBeVisible();
+  await expect(sheet.getByRole('heading', { name: 'Your privacy' })).toBeVisible();
+  await expect(sheet).toContainText('Nothing leaves it before you tap Yes.');
+  await expect(sheet).toContainText('Each one is stored in the EU and deleted right after its round.');
+  await expect(sheet).toContainText('Next, tap Allow Full Access');
+  // A tap on the dimmed background closes it, like every sheet.
+  await iphone.locator('#sheet [data-act="close"]').click({ position: { x: 10, y: 10 } });
+  await expect(sheet).toHaveCount(0);
+  // "Continue", "Select", nothing picked: the iPhone asks only once, so the card shows the
+  // taps in its settings; back from there with all photos on, the photos are dealt.
+  await card.getByRole('button', { name: 'Continue' }).click();
+  await expect(card).toContainText('Allow all photos');
+  await expect(card).toContainText('In Settings, tap Photos › Full Access');
+  await card.getByRole('button', { name: 'Open settings' }).click();
+  await expect(iphone.getByRole('heading', { name: 'Play with these?' })).toBeVisible();
+  await expect(iphone.locator('[data-act="swap"]')).toHaveCount(library.length);
+
+  // An Android phone whose player selects five photos: the game plays with those (a set of up
+  // to 16), and "Share all photos ›" shows Android's question again, where "Allow all" deals a
+  // new set from all twelve.
+  const android = await openApp(browser, 'Ben', { photos: [...library, ...library], answers: ['limited'], selected: 5, platform: 'android' });
+  await android.getByRole('button', { name: 'Create game' }).click();
+  await android.getByRole('button', { name: 'Start game' }).click();
+  await expect(android.locator('[data-part="pick"]')).toContainText('Next, tap Allow all');
+  await android.getByRole('button', { name: 'Continue' }).click();
+  await expect(android.locator('[data-act="swap"]')).toHaveCount(5);
+  await android.getByRole('button', { name: 'Share all photos ›' }).click();
+  const more = android.getByRole('dialog');
+  await expect(more).toContainText('Next, tap Allow all');
+  await more.getByRole('button', { name: 'Continue' }).click();
+  await expect(more).toHaveCount(0);
+  await expect(android.getByRole('button', { name: 'Share all photos ›' })).toHaveCount(0);
+  await expect(android.locator('[data-act="swap"]')).toHaveCount(12);
 });
 
 test('choosing photos: a tap swaps one and shows the swaps left (✕ at none), a hold shows it big, "No →" slides in a new set', async ({ browser }) => {

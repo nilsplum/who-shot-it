@@ -16,7 +16,8 @@
  *   phone (a cloud backup such as Google Photos is not readable by other apps).
  * - Screenshots (anything in a Screenshots folder) are marked, so the game can leave them out.
  * - Access is "limited" when the player shared only some photos (Android 14 and newer,
- *   READ_MEDIA_VISUAL_USER_SELECTED); the game then draws from those.
+ *   READ_MEDIA_VISUAL_USER_SELECTED); the game then draws from those, and
+ *   `requestPhotoAccess` shows Android's question again, which then offers "Allow all".
  * - Slow work (decoding and shrinking) runs on the plugin's own threads, never on
  *   Capacitor's single plugin thread or the UI thread, so one slow photo never blocks
  *   the next call.
@@ -105,9 +106,16 @@ public class PhonePlugin extends Plugin {
         resolveAccess(call);
     }
 
+    /**
+     * Shows Android's question wherever Android still shows it: before the first answer, after
+     * one "Don't allow" ("ask"), and from Android 14 while only some photos are shared
+     * ("limited"), where it offers "Allow all" again. Nothing to ask with all photos, and
+     * nothing Android would show once it was refused twice ("denied": only the settings).
+     */
     @PluginMethod
     public void requestPhotoAccess(PluginCall call) {
-        if (!"ask".equals(access())) {
+        String access = access();
+        if ("full".equals(access) || "denied".equals(access)) {
             resolveAccess(call);
             return;
         }
