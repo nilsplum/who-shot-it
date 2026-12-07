@@ -4,8 +4,9 @@
  *
  * Mechanisms:
  * - Boot: opened in a plain browser (`phone.inApp` is false) this page is the website and
- *   shows only the invite page (`views/landing.js`). In the store apps, the terms come
- *   first after every install and update (`views/welcome.js`, `termsToken`); then the app
+ *   shows only the invite page (`views/landing.js`). In the store apps every start plays the
+ *   opening over the app while it starts (`startIntro`, `intro.js`; a tap skips it). The terms
+ *   come first after every install and update (`views/welcome.js`, `termsToken`); then the app
  *   rejoins the game this phone was in
  *   (after the app was closed), and an invite link (`phone.onInvite`) turns the home
  *   screen into "Join <CODE>".
@@ -23,7 +24,8 @@
  *   `reportReady`), deals photos when the lobby needs a set (`dealIfNeeded`),
  *   lets the phone feel the room's moments (`moments`: a new photo) and repaints. Actions
  *   are sent as small messages; the server decides what happens.
- * - Vibrations come only from `phone.buzz` and its five meanings: the room's moments
+ * - Vibrations come only from `phone.buzz` and its seven meanings: the opening (`intro.js`,
+ *   which `startIntro` hands `buzz`), the room's moments
  *   (`moments`), each new number of the 3-2-1 (when it is painted, `paintStart`), the
  *   reveal's verdict (as my card pops, `reveal.js`, which `startReveal` hands `buzz`) and my
  *   streak's blocks and bonus (`streak.js`, which `reveal.js` hands `buzz`), a
@@ -100,6 +102,7 @@ import { createClock } from './clock.js';
 import { RoomSocket } from './connection.js';
 import { cut, nextNumberIn, onTheClock } from './countdown.js';
 import { startEffect, stopEffects } from './effects.js';
+import { FADE, endIntro, playIntro } from './intro.js';
 import { askForRating, askPhotoAccess, buzz, inApp, keepAwake, onBack, onInvite, onResume, openSettings, photoAccess, platform, share, updateLink } from './phone.js';
 import { chosenBlobs, heldLayers, holdPhoto, leaveSet, photos, resetPhotos, roll, setNeeds, startPhotos, swap } from './photos.js';
 import { playPodium } from './podium.js';
@@ -118,7 +121,7 @@ import { landingScreen } from './views/landing.js';
 import { lobbyScreen } from './views/lobby.js';
 import { newGameScreen } from './views/newgame.js';
 import { boardScreen } from './views/board.js';
-import { awayScreen, bannerHtml, joiningScreen, lookScreen, startScreen } from './views/overlays.js';
+import { awayScreen, bannerHtml, introScreen, joiningScreen, lookScreen, startScreen } from './views/overlays.js';
 import { inviteLink, sheetScreen } from './views/sheets.js';
 import { welcomeScreen } from './views/welcome.js';
 
@@ -127,6 +130,7 @@ const paintApp = createPainter($('app'));
 const paintSheet = createPainter($('sheet'));
 const paintLook = createPainter($('look'));
 const paintCover = createPainter($('cover'));
+const paintIntro = createPainter($('intro'));
 
 let socket = null;
 let lastReactAt = 0;
@@ -444,6 +448,27 @@ function syncQuiet() {
   const quiet = Boolean(v.waiting) || (left !== null && left <= TIMING.boardEndMs);
   row.toggleAttribute('inert', quiet);
   if (!quiet && left !== null && !v.paused) quietSoon = setTimeout(render, left - TIMING.boardEndMs + 1);
+}
+
+/**
+ * The opening (`intro.js`), once per start of the app: the page loads on a cold start only
+ * (coming back from the background keeps it), so nothing more is needed to play it once.
+ * Painted over everything in its final state (`views/overlays.js` `introScreen`), its story
+ * played over it in the same task, then it fades and is gone; the app starts underneath
+ * meanwhile, so nobody waits for it. With Reduce Motion its final frame stays a moment,
+ * without movement or vibration.
+ */
+function startIntro() {
+  paintIntro(introScreen);
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  playIntro($('intro').firstElementChild, buzz, { still }).then(() => closeIntro(FADE.end));
+}
+
+/** Fades the opening out over `ms` and empties its root; once it fades, a tap or its own end changes nothing more. */
+function closeIntro(ms) {
+  const el = $('intro').firstElementChild;
+  if (!el || el.hasAttribute('data-ending')) return;
+  endIntro(el, ms).then(() => paintIntro(null));
 }
 
 // ---------- Room ----------
@@ -811,6 +836,8 @@ function leaveNow() {
 }
 
 const ACTIONS = {
+  /** A tap on the opening skips it: it fades out quickly. */
+  intro: () => closeIntro(FADE.skip),
   agree: () => {
     device.agreed = termsToken();
     saveDevice();
@@ -1151,6 +1178,8 @@ if (!inApp()) {
   const code = location.pathname.slice(1).toUpperCase();
   paintApp(landingScreen(isRoomCode(code) ? code : null));
 } else {
+  // First, so the launch screen gives way to the opening's first frame.
+  startIntro();
   syncPhotoNeeds();
   // Once per start: whether a newer version is out, and whether this one may still play.
   fetchGate().then((gate) => {

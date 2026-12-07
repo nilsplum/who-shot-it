@@ -26,7 +26,7 @@
 import { expect, test } from '@playwright/test';
 import { TIMING } from '../../web/shared/config.js';
 import { addBots } from './bots.js';
-import { library, newPhone, realPhone } from './fake-phone.js';
+import { library, newPhone, realPhone, skipOpening } from './fake-phone.js';
 
 /** How much slower the measured phone's processor runs than this computer's. */
 const CPU_SLOWDOWN = 4;
@@ -124,6 +124,7 @@ async function openPhone(browser, name, setup, { cpu = 1 } = {}) {
     } catch {}
   }));
   await page.goto('/');
+  await skipOpening(page);
   await page.getByRole('button', { name: 'I agree, let’s play' }).click();
   await page.fill('#name', name);
   return { page, sent };

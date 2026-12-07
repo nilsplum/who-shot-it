@@ -17,6 +17,8 @@ What only the operator can do, and what is worth knowing, kept up to date with e
   a big Ready with a small Change.
 - Stronger, shorter vibrations (commit 6): a new photo is a heavy thud, the verdict heavier,
   a streak's tower climbs from a light tap to double hits within five blocks.
+- The opening (commit 7): every start of the app, WHO SHOT IT ? grows out of the launch
+  screen's logo; a tap skips it.
 
 **To do by hand**
 - After the last commit: merge into `main`, then the staging release, on the operator's go
@@ -307,7 +309,19 @@ real phone (TestFlight).
 per start, a tap skips), `web/index.html` (its root), `styles/app.css` (its animations),
 tests (e2e: plays at start, a tap skips it, never on the website), README.
 
-Status: planned.
+Status: done (7 December 2026). The story runs on the animation API (like the other stories),
+so `styles/app.css` only gains the words' size (`--text-intro`). The opening needs the logo's
+pieces alone, so `web/icons/icon.svg` gained two views from the same shapes (`#corner`,
+`#sticker`; laid out like the logo they match `#logo` pixel for pixel). The display font is
+preloaded, as the words come within a second of a start. The browser tests tap the opening
+away (`skipOpening`) except in its own test. The final sequence: the logo held (0.14 s), its
+"?" pops away while the corners spread to the screen's edges, the shutter clicks (a soft
+flash, a light tap, 0.59 s), WHO, SHOT, IT stamped in (a light tap each), the "?" drops in
+after IT (a heavy thud, 1.46 s), a fade at 1.95 s. The unit, integration and game tests pass;
+two runs of the phone-speed test failed on machine load (load average 25 to 54 from other
+apps), once a leaderboard measured 95 ms short, once the test fell behind the game's own
+timers; neither touches the opening, which the test taps away first. The third run passed
+in full (leaderboards 5.48 to 5.51 s).
 
 ### Commit 8: version 1.0.13 and what is new
 
@@ -361,6 +375,10 @@ Status: planned.
   `test/unit/config.test.js`.
 - **A phone that remembered Tricky** (Mix, 15 s) now shows Custom chosen with those settings:
   nothing is lost, and one tap on a card picks a new way.
+- **The opening is a button over everything, painted once per page load:** the page loads
+  only on a cold start, so that is the whole rule; a tap anywhere skips it, and while it fades
+  it lets taps through. Its first frame is built from the icon's own pieces at the launch
+  screen's size, so there is no jump; it measures nothing that depends on the font.
 - **Seven vibrations, each one meaning:** `yes` and `land` feel the same (a heavy hit) but
   say different things, so either can change alone. The new photo is heavy, not firm: it is
   the moment to be quick, and the operator asked for it especially.

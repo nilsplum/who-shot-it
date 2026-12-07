@@ -1,14 +1,15 @@
 /**
- * Everything drawn over the screens: the start of a game ("Is everyone here?" on every phone
+ * Everything drawn over the screens: the opening on every start of the app (WHO SHOT IT ?),
+ * the start of a game ("Is everyone here?" on every phone
  * when a group's first game was not confirmed on the last player's phone, then the film
  * leader, which loads and then counts 3-2-1),
  * the "Reconnecting…" banner, the photo held to look at, and the two full screens without
  * game content (joining, and "this game is open somewhere else": the same player connected
  * again, for example after the app was restored while an older connection was still alive).
  *
- * Mechanisms: `main.js` paints the start into `#cover` and the held photo into `#look`
- * (each with the one painter, `startScreen` and `lookScreen`), and the banner into
- * `#banner`; the banner appears only after the connection has been down for a moment, so
+ * Mechanisms: `main.js` paints the opening into `#intro`, the start into `#cover` and the
+ * held photo into `#look` (each with the one painter: `introScreen`, `startScreen` and
+ * `lookScreen`), and the banner into `#banner`; the banner appears only after the connection has been down for a moment, so
  * short hiccups never flash it. The start belongs to the lobby's phases (a change during it
  * returns to the lobby at once), so it is drawn over the lobby, on the page's own
  * background (`bg-dark`) and fully opaque: nothing of the lobby shows through, and it looks
@@ -121,6 +122,35 @@ export function startScreen(view, leftMs, share) {
     },
   };
 }
+
+/** A corner of the opening's viewfinder (the icon's own, `icon.svg#corner`, turned for each corner), its stroke's outer edge on the frame's edge. */
+const corner = (place) => `<img class="absolute size-28 ${place}" src="/icons/icon.svg#corner" alt="" data-cell="corner">`;
+
+/**
+ * The opening, in its final frame (`web/js/intro.js` plays its story over it): the
+ * viewfinder's four corners at the edges of the screen, and in it the name, WHO, SHOT and
+ * IT in yellow with the logo's "?" sticker stuck on after IT, so it reads "Who Shot It?".
+ * Also there, unseen in this frame: the logo's own "?" at the size and place of the launch
+ * screen's logo (the story's first frame) and the shutter's white flash. The whole of it is
+ * one button: a tap skips it (`data-act="intro"`); once it fades it lets taps through to the
+ * app (`data-ending`). The corners are listed top left, top right, bottom right, bottom left
+ * (`intro.js` reads them in that order).
+ */
+export const introScreen = {
+  key: 'intro',
+  layout: `<button type="button" class="fixed inset-0 z-90 block overflow-hidden bg-dark data-ending:pointer-events-none" data-act="intro" aria-label="Who Shot It?">
+    <span class="screen h-dvh"><span class="relative my-3 grid flex-1 place-items-center">
+      ${corner('-top-7.5 -left-7.5')}${corner('-top-7.5 -right-7.5 rotate-90')}${corner('-right-7.5 -bottom-7.5 rotate-180')}${corner('-bottom-7.5 -left-7.5 -rotate-90')}
+      <span class="block text-center font-display text-intro font-extrabold text-yellow uppercase" data-cell="words">
+        <span class="block" data-cell="word">Who</span><span class="block" data-cell="word">Shot</span>
+        <span class="flex items-center justify-center"><span class="block" data-cell="word">It</span><img class="-my-[0.24em] -ml-[0.36em] size-[1.4em]" src="/icons/icon.svg#sticker" alt="" data-cell="sticker"></span>
+      </span>
+    </span></span>
+    <img class="absolute top-1/2 left-1/2 size-[12vmax] -translate-1/2 opacity-0" src="/icons/icon.svg#sticker" alt="" data-cell="logo-sticker">
+    <span class="pointer-events-none absolute inset-0 bg-white opacity-0" data-cell="flash"></span>
+  </button>`,
+  parts: {},
+};
 
 export function bannerHtml(session, now) {
   const down = session.code && session.conn === 'down' && now - session.downSince > BANNER_DELAY_MS;

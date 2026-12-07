@@ -15,7 +15,9 @@
  * icon gets them as separate images (background and foreground), with the mark inside the
  * 66 dp safe zone so no launcher mask cuts it. The launch screens show the logo for dark
  * backgrounds (the file's second view, `#logo`) on the app's background, the same logo the
- * app's start screen shows (`ui.js` `hero`).
+ * app's start screen shows (`ui.js` `hero`); the opening (`web/js/intro.js`) starts from it
+ * at the size and place the iPhone's launch screen shows it, so a change of `launch(…)` there
+ * is a change of `launchLogo` there too.
  */
 import fs from 'node:fs';
 import path from 'node:path';

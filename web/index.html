@@ -4,7 +4,8 @@
   app; opened in a browser it is the website: the invite page for "/<CODE>" (served
   through the single-page fallback) and for "/". All UI is drawn by /js/main.js into the
   empty roots below (#look is the photo shown while a finger holds it; #toast is the one
-  toast, ui.js slides it in with data-on). #app grows with its screen and clips only what
+  toast, ui.js slides it in with data-on; #intro is the opening, over everything, once per
+  start of the app). #app grows with its screen and clips only what
   an animation moves past it for a moment (a card of the reveal popping or shaking, the
   leaderboard's shake), so an animation never makes the page scroll. /css/app.css is built from styles/app.css
   (scripts/helpers/styles.sh). Scaling is off: double-tap zoom would enlarge the whole UI
@@ -28,6 +29,7 @@
 <meta name="theme-color" content="#100b07">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/bricolage-grotesque-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/app.css">
 <script type="module" src="/js/main.js"></script>
 </head>
@@ -37,6 +39,7 @@
 <div id="cover"></div>
 <div id="look"></div>
 <div id="banner"></div>
+<div id="intro"></div>
 <div id="toast" class="fixed bottom-[calc(--spacing(6)+env(safe-area-inset-bottom))] left-1/2 z-80 max-w-[90vw] -translate-x-1/2 translate-y-35 rounded-2xl bg-white px-4.5 py-3 text-center text-dark transition-transform duration-300 data-on:translate-y-0" role="status" aria-live="polite"></div>
 <noscript><p class="mt-4 text-center text-muted">Please turn on JavaScript.</p></noscript>
 </body>

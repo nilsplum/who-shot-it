@@ -152,7 +152,7 @@ export function askForRating() {
  * 150 ms (slower, so the two never feel alike).
  */
 const HAPTICS = {
-  /** A light tap: a photo is swapped, an orb pops onto the podium or ticks as it charges, each bang of the winner's fireworks, the leaderboard's first coin, the first block of my streak's tower. */
+  /** A light tap: the opening's shutter and each of its words, a photo is swapped, an orb pops onto the podium or ticks as it charges, each bang of the winner's fireworks, the leaderboard's first coin, the first block of my streak's tower. */
   tap: [{ impact: 'LIGHT' }],
   /** A firm pulse: something arrives: third place bursts onto the podium, the leaderboard's medal lands, the second block of my streak's tower. */
   firm: [{ impact: 'MEDIUM' }],
@@ -162,7 +162,7 @@ const HAPTICS = {
   no: [{ impact: 'HEAVY' }, { pause: 150 }, { impact: 'HEAVY' }],
   /** A longer buzz: each number of the 3-2-1; the winner's orb, full, just before it bursts. */
   count: [{ ms: 120 }],
-  /** A heavy thud: a new photo appears for everyone, second place or the winner bursts onto the podium, FINAL ROUND lands, the third and fourth blocks of my streak's tower. */
+  /** A heavy thud: the opening's "?" lands, a new photo appears for everyone, second place or the winner bursts onto the podium, FINAL ROUND lands, the third and fourth blocks of my streak's tower. */
   land: [{ impact: 'HEAVY' }],
   /** The double hit, the strongest: my streak's tower from its fifth block on, and its bonus arriving in my points. */
   peak: [{ impact: 'HEAVY' }, { pause: 90 }, { impact: 'HEAVY' }],

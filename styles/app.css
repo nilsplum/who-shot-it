@@ -131,6 +131,8 @@
   --text-7xl: 2.5rem; /* 40px: the app's name */
   --text-8xl: 3rem; /* 48px */
   --text-9xl: 8.75rem; /* 140px: the 3-2-1 */
+  --text-intro: min(30vw, 9rem); /* the opening's WHO SHOT IT: SHOT fills most of the phone's width */
+  --text-intro--line-height: 0.92;
 
   --ease-bounce: cubic-bezier(0.3, 1.6, 0.5, 1); /* overshoots a little: the reveal, a win */
   --ease-spring: cubic-bezier(0.3, 1.2, 0.5, 1); /* the leaderboard's rows sliding home */

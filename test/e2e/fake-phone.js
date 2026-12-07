@@ -142,3 +142,13 @@ export async function newPhone(browser, phone = { photos: library }, options = {
   await context.addInitScript(installFakePhone, phone);
   return context.newPage();
 }
+
+/**
+ * The opening plays on every start of the app (web/js/intro.js) and covers it for about two
+ * seconds: a phone whose test is about something else taps it away right after the page has
+ * loaded, as a player may (`ACTIONS.intro`; if it has ended by itself, there is nothing to tap).
+ * Without this every first tap would wait for it to end.
+ */
+export async function skipOpening(page) {
+  await page.evaluate(() => document.querySelector('[data-act="intro"]')?.click());
+}

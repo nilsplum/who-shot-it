@@ -1,6 +1,7 @@
 /**
- * Friends play a whole game on three phones (the real app UI, a fake photo library):
- * the terms, the "New game" step with a preset and the settings "?", joining by code, a
+ * The opening on every start of the app (felt beat by beat, a tap skips it, a still frame
+ * with Reduce Motion, never on the website). Friends play a whole game on three phones (the
+ * real app UI, a fake photo library): the terms, the "New game" step with a preset and the settings "?", joining by code, a
  * phone going offline (its red pill, removed by a guest, who cannot block), the host removing
  * a player (told so, the code kept, back in with it) and then blocking them (told so, refused
  * when trying again), the
@@ -39,12 +40,13 @@ import { CLOSE, STATUS } from '../../web/shared/api.js';
 import { ENVIRONMENTS, LIMITS, REACTIONS, STORES } from '../../web/shared/config.js';
 import { RATING } from '../../web/js/review.js';
 import { addBots } from './bots.js';
-import { library, newPhone } from './fake-phone.js';
+import { library, newPhone, skipOpening } from './fake-phone.js';
 
 /** Opens the app on a new phone with `photos` as its library: terms accepted, name typed; `options` as for `newPhone` (a viewport). */
 async function openApp(browser, name, photos = library, options = {}) {
   const page = await newPhone(browser, { photos }, options);
   await page.goto('/');
+  await skipOpening(page);
   await page.getByRole('button', { name: 'I agree, let’s play' }).click();
   await page.fill('#name', name);
   return page;
@@ -74,6 +76,39 @@ async function startFirstGame(page) {
   await page.locator('[data-act="yes"][data-start]').click();
   await page.getByRole('button', { name: 'Yes, start', exact: true }).click();
 }
+
+test('the opening: WHO SHOT IT ? on every start of the app, felt beat by beat; a tap skips it; still with Reduce Motion; never on the website', async ({ browser }) => {
+  const opening = (page) => page.getByRole('button', { name: 'Who Shot It?' });
+  // It plays by itself over the app while it starts: the shutter's click and each word a
+  // light tap, the "?" landing a heavy thud; then the app is there, nothing else felt.
+  const phone = await newPhone(browser);
+  await phone.goto('/');
+  await expect(opening(phone)).toBeVisible();
+  for (const word of ['Who', 'Shot', 'It']) await expect(opening(phone).getByText(word, { exact: true })).toBeVisible();
+  await expect(opening(phone)).toHaveCount(0);
+  expect(await phone.evaluate(() => window.felt)).toEqual(['LIGHT', 'LIGHT', 'LIGHT', 'LIGHT', 'HEAVY']);
+  await phone.getByRole('button', { name: 'I agree, let’s play' }).click();
+  // Every start plays it again (the page loads anew); a tap ends it at once: it fades in a
+  // moment, lets taps through from then on and vibrates no more.
+  await phone.reload();
+  await opening(phone).click();
+  const felt = await phone.evaluate(() => window.felt.length);
+  await expect(opening(phone)).toHaveCount(0);
+  await phone.waitForTimeout(2500);
+  expect(await phone.evaluate(() => window.felt.length)).toBe(felt);
+  // Reduce Motion: its final frame for a moment, without movement or vibration.
+  const calm = await newPhone(browser, undefined, { reducedMotion: 'reduce' });
+  await calm.goto('/');
+  await expect(opening(calm).getByText('Shot', { exact: true })).toBeVisible();
+  await expect(opening(calm)).toHaveCount(0);
+  expect(await calm.evaluate(() => window.felt)).toEqual([]);
+  // The website (a plain browser) never plays it.
+  const site = await browser.newPage();
+  await site.goto('/');
+  await expect(site.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(opening(site)).toHaveCount(0);
+  await expect(site.locator('#intro')).toBeEmpty();
+});
 
 test('friends play a full game and start another one', async ({ browser }) => {
   const host = await openApp(browser, 'Ann');
@@ -721,6 +756,7 @@ test('the version gate: "✨ Update" when a newer version is out; "Update to pla
   const openWith = async (page, name, gate) => {
     if (gate) await page.route('**/api/gate', (route) => route.fulfill({ json: gate }));
     await page.goto('/');
+    await skipOpening(page);
     await page.getByRole('button', { name: 'I agree, let’s play' }).click();
     await page.fill('#name', name);
   };
