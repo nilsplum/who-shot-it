@@ -210,7 +210,7 @@ export function sheetScreen(c) {
     : '';
   return {
     key: `sheet|${name}`,
-    layout: `<div class="fixed inset-0 z-40 animate-fade bg-stage/70" data-act="close"></div>
+    layout: `<div class="fixed inset-0 z-40 animate-dim bg-stage/70" data-act="close"></div>
       <div class="fixed inset-x-0 bottom-0 z-41 mx-auto max-h-[88dvh] max-w-120 animate-slide-up rounded-t-3xl bg-sheet px-4 pt-4.5 ${long ? 'flex flex-col' : 'overflow-auto pb-safe'}" role="dialog" aria-label="${esc(APP.name)}" ${long ? '' : 'data-part="body"'}>${inner}</div>`,
     parts: long ? body : { body },
   };

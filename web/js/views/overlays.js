@@ -159,18 +159,20 @@ export function bannerHtml(session, now) {
 
 /**
  * The photo over everything while a finger holds it, or null: `{ key, base, sharp }`, its
- * preview (or the round's photo) and, once decoded, its sharp version above it. `key` names
- * what is held, so while the sharp layer is added the painter keeps the overlay (its fade
- * does not play again) and the preview as they are, and only the sharp layer fades in.
+ * preview (or the round's photo) and, once decoded, its sharp version above it. The dark
+ * background only fades in (`animate-dim`, covering the screen at once); the preview pops in
+ * over it (`animate-fade`). `key` names what is held, so while the sharp layer is added the
+ * painter keeps the overlay and the preview as they are (neither plays again), and only the
+ * sharp layer fades in.
  */
 export function lookScreen(look) {
   if (!look) return null;
   const layer = (src, alt, extra = '') => `<img class="col-start-1 row-start-1 size-full object-contain ${extra}" alt="${alt}" src="${esc(src)}">`;
   return {
     key: `look|${look.key}`,
-    layout: `<div class="fixed inset-0 z-65 grid animate-fade place-items-center bg-stage pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"><div class="contents" data-part="base"></div><div class="contents" data-part="sharp"></div></div>`,
+    layout: `<div class="fixed inset-0 z-65 grid animate-dim place-items-center bg-stage pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"><div class="contents" data-part="base"></div><div class="contents" data-part="sharp"></div></div>`,
     // The sharp layer is the same photo: the preview below already names it for screen readers.
-    parts: { base: layer(look.base, 'Photo'), sharp: look.sharp ? layer(look.sharp, '', 'animate-fade') : '' },
+    parts: { base: layer(look.base, 'Photo', 'animate-fade'), sharp: look.sharp ? layer(look.sharp, '', 'animate-fade') : '' },
   };
 }
 
