@@ -1,7 +1,7 @@
 /**
- * The "New game" step between "Create game" and the lobby: the three ways most groups play
- * as cards in one choice (Classic, Blurred, Pixelated), "Custom" under them for everything
- * else, and "Start game".
+ * The "New game" step between "Create game" and the lobby: the four ways most groups play
+ * as cards in one choice (Classic, Blurred, Zoomed, Pixelated), "Custom" under them for
+ * everything else, and "Start game".
  *
  * Mechanisms: shown while `session.setup` is on. It edits the settings this phone
  * remembers (`device.settings`): a preset replaces them all (`PRESETS`), "Custom" opens the

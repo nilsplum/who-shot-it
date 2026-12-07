@@ -542,15 +542,16 @@ export function normalizeSettings(input) {
 }
 
 /**
- * The three ways most groups play, offered when a game is created ("New game",
- * `web/js/views/newgame.js`). A preset is a complete set of settings: picking one replaces
- * them all, and the settings sheet ("Custom") fine-tunes from there. The first one is the
- * defaults; the two with an effect give 15 s, the time a photo needs to turn sharp and still
- * leave a moment to guess. Zoom and Mix stay in the settings.
+ * The four ways most groups play, offered when a game is created ("New game",
+ * `web/js/views/newgame.js`), in the order of the modes. A preset is a complete set of
+ * settings: picking one replaces them all, and the settings sheet ("Custom") fine-tunes from
+ * there. The first one is the defaults; the three with an effect give 15 s, the time a photo
+ * needs to turn clear and still leave a moment to guess. Mix stays in the settings.
  */
 export const PRESETS = [
   { key: 'classic', icon: '📸', label: 'Classic', text: 'See the photo, guess whose it is.', settings: {} },
   { key: 'blur', icon: '👓', label: 'Blurred', text: 'Photos start blurry, then get sharp.', settings: { mode: 'blur', time: 15 } },
+  { key: 'zoom', icon: '🔍', label: 'Zoomed', text: 'Photos start very close, then zoom out.', settings: { mode: 'zoom', time: 15 } },
   { key: 'pixel', icon: '👾', label: 'Pixelated', text: 'Photos start in big pixels, then get sharp.', settings: { mode: 'pixel', time: 15 } },
 ].map((p) => Object.freeze({ ...p, settings: Object.freeze(normalizeSettings({ ...SETTINGS_DEFAULTS, ...p.settings })) }));
 

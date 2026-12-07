@@ -13,7 +13,7 @@ fast scores the most, and every reveal is a story.
 - **Your photos, your call.** Don't like what you were dealt? Tap **No →** for new ones.
   Nothing leaves a phone before its owner taps **Yes**, and each photo is deleted right after
   its round.
-- **Three ways to start, every option to tune:** Classic, Blurred or Pixelated,
+- **Four ways to start, every option to tune:** Classic, Blurred, Zoomed or Pixelated,
   then photos per player, which photos (screenshots and photos full of text can stay out),
   rounds, time, points, streak bonus and more, each explained by a "?".
 
@@ -93,7 +93,7 @@ app (web/ inside Capacitor) ── HTTPS ──>  Worker (src/worker.js)  ──
 **A game's life.** Every start of the app opens with the name (a tap skips it). A new
 player accepts the terms once (16+, only photos everyone in them
 would be okay with); an app too old for its server is asked to update when it creates or
-joins a game (one button to its store page). "Create game", pick Classic, Blurred or Pixelated (or tune the settings), "Start
+joins a game (one button to its store page). "Create game", pick Classic, Blurred, Zoomed or Pixelated (or tune the settings), "Start
 game": a 4-letter code (no look-alike letters). Friends join with the code, a shared link
 or the QR code. Each phone gets a random secret key for that game, so a closed app lands
 back as the same player. The server alone runs phases, timers, scores and the host role:

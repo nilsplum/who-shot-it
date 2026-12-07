@@ -22,8 +22,8 @@
  * far, no words), and a leaderboard waits for it to load the next photos. The room-wide "Is everyone here?" as
  * the fallback (the last one removed): No, "Start now", and a START Yes after the answer.
  * A full table of 16 (three phones of
- * the smallest sizes and light bots, `bots.js`) on every screen of a game (the question
- * before it too, and the bubble for a last player with the longest name): nothing scrolls
+ * the smallest sizes and light bots, `bots.js`) on every screen of a game (New game and the
+ * question before it too, and the bubble for a last player with the longest name): nothing scrolls
  * the page, the lobby's photos are as wide as No and Yes, its players take two rows that
  * their arrow pages through (turning at each end), and the reaction row shows whole
  * buttons. Then "Which photos" on a phone with screenshots and a chat full of text, photo
@@ -541,6 +541,9 @@ test('a full table fits the smallest phones: 16 players on every screen of a gam
   for (const [i, viewport] of sizes.entries()) phones.push(await openApp(browser, ['Ann', 'Ben', 'Cleopatra-Marlen'][i], library, { viewport }));
   const [host, ...guests] = phones;
   await host.getByRole('button', { name: 'Create game' }).click();
+  // New game: its four cards, Custom and "Start game" fit the smallest phone.
+  await expect(host.getByRole('button', { name: /Zoomed/ })).toBeVisible();
+  await fits(host);
   // No clock and "Host taps": each screen stays until the test moves on.
   await host.getByRole('button', { name: 'Custom' }).click();
   await host.locator('[data-k="photos"][data-v="4"]').click();
