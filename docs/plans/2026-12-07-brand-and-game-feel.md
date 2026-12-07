@@ -13,6 +13,8 @@ What only the operator can do, and what is worth knowing, kept up to date with e
 - A fairer round (commit 3): the cards in join order, a count of people instead of names,
   removing on the leaderboard.
 - The emoji pause (commit 4): the leaderboard's last second is quiet; the host's Next starts it.
+- New game and the lobby (commit 5): Classic, Blurred, Pixelated and the Custom pill, 10 swaps,
+  a big Ready with a small Change.
 
 **To do by hand**
 - After the last commit: merge into `main`, then the staging release, on the operator's go
@@ -268,7 +270,9 @@ test measured the automatic leaderboards at 5.5 s as before.
 `web/js/views/lobby.js`, the store texts (`store/android_ios_listing.js`), README,
 `scripts/helpers/store-images.mjs` (picks Pixelated), tests.
 
-Status: planned.
+Status: done (7 December 2026). The small orange button is one component class, `pill` in
+`styles/app.css` (Custom and Change share it; AGENTS.md and the README name it). The store's
+New game caption no longer names zoom. `./scripts/test.sh` passes.
 
 ### Commit 6: stronger, shorter vibrations, and a streak that builds tension
 
@@ -326,7 +330,15 @@ Status: planned.
   the moment the clock stopped when someone holds "Show again" (as an answer does), so the
   second runs in full after they let go. An automatic board ignores Next (no app shows it
   there).
-- **`inert` on the row's wrapper is the quiet state:** it takes taps and focus, and Tailwind's
+- **`inert` on the row's wrapper is the quiet state:** it stops taps and focus, and Tailwind's
   `inert:` matches the attribute itself, so on iOS 15.4 (the oldest the app supports, before
   `inert` itself) the row still fades and takes no taps. A timer for the second's start,
   renewed with every paint, puts it on the room's clock like the timer bar.
+- **One `pill` class for the small orange button:** Custom and Change are the same piece (a
+  step aside from the main way), so it is defined once next to `btn` and `link`.
+- **Ten swaps need nothing else:** each swap takes the bucket's next preview, and the bucket
+  keeps LIMITS.readySets sets ready and refills at once, so ten swaps in a row never wait; the
+  tile still shows the swaps left as one digit (9 after the first), pinned by
+  `test/unit/config.test.js`.
+- **A phone that remembered Tricky** (Mix, 15 s) now shows Custom chosen with those settings:
+  nothing is lost, and one tap on a card picks a new way.

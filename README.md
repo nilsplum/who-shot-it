@@ -13,7 +13,7 @@ fast scores the most, and every reveal is a story.
 - **Your photos, your call.** Don't like what you were dealt? Tap **No →** for new ones.
   Nothing leaves a phone before its owner taps **Yes**, and each photo is deleted right after
   its round.
-- **Two ways to start, every option to tune:** Classic or Tricky (blurry, zoomed, pixelated),
+- **Three ways to start, every option to tune:** Classic, Blurred or Pixelated,
   then photos per player, which photos (screenshots and photos full of text can stay out),
   rounds, time, points, streak bonus and more, each explained by a "?".
 
@@ -82,7 +82,7 @@ app (web/ inside Capacitor) ── HTTPS ──>  Worker (src/worker.js)  ──
 | `src/game/` | Pure game logic: `rules.js` (state machine and timers), `plan.js` (which photo when), `score.js`, `view.js` (what an app may see), `state.js` (room shape, name filter). No I/O, fully unit-tested. |
 | `src/room.js` | The room: turns messages, uploads and its alarm into events, then persists, deletes unreferenced photos, broadcasts views and sets the next alarm. |
 | `src/worker.js` | Creates rooms (EU only), checks who may call, forwards room requests. Everything else is the website from `web/`. |
-| `styles/app.css` | The design: Tailwind's theme (every colour, with the near-black brown and the yellow as main colours; the type scale, fonts, animations) and the shared `screen`, `btn` and `link`. Built into `web/css/app.css` (git-ignored) by `wrangler dev`/`deploy` and the app release. |
+| `styles/app.css` | The design: Tailwind's theme (every colour, with the near-black brown and the yellow as main colours; the type scale, fonts, animations) and the shared `screen`, `btn`, `link` and `pill`. Built into `web/css/app.css` (git-ignored) by `wrangler dev`/`deploy` and the app release. |
 | `web/js/` | The app: `main.js` (controller), `store.js` (what the phone remembers, such as its key for each recent game, and what the app knows while it runs), `views/` (screens and sheets as HTML strings with Tailwind classes; shared pieces in `ui.js`), `render.js` (repaints only changed parts), `connection.js` (socket with reconnect), `api.js` (the calls to the server besides the socket), `clock.js` (the server's clock, which every countdown runs on), `photos.js` (the photos to choose from, with a bucket of previews kept ready), `upcoming.js` (the game's photos, loaded ahead in play order), `loader.js` (the background workers, one per kind of work, for both), `textcheck.js` (counts lines of text on a preview), `environment.js` (which server a build talks to), `nudge.js` (the last player the group waits for, and the comic bubble that teases them on the others' phones), `countdown.js` (keeps the 3-2-1's film leader on the room's clock), `effects.js` (the round's Blur, Zoom and Pixel), `reveal.js` (each round's reveal, step by step) and `streak.js` (a streak's tower on it), `board.js` (the leaderboard's entrance: who overtakes whom), `motion.js` (the stories' pauses, easings and frame loop), `podium.js` and `sparks.js` (the end screen's reveal, its sparks and fireworks), `review.js` (when to ask the phone for the store's own rating window), `qr.js` (the invite's QR code), `phone.js` (everything native). |
 | `web/legal.html` | Imprint, privacy policy, terms, content reports, licences. |
 | `store/` | Everything the stores get, named by who gets it (`android_ios_` both, `ios_`, `android_`): the listings and `images/`. `scripts/helpers/listing.mjs` is the one reader: the iOS upload, the image scripts and the preview (`./scripts/dev.sh store`) all use it, so the preview shows what both stores get. |
@@ -92,7 +92,7 @@ app (web/ inside Capacitor) ── HTTPS ──>  Worker (src/worker.js)  ──
 
 **A game's life.** A new player accepts the terms once (16+, only photos everyone in them
 would be okay with); an app too old for its server is asked to update when it creates or
-joins a game (one button to its store page). "Create game", pick Classic or Tricky (or tune the settings), "Start
+joins a game (one button to its store page). "Create game", pick Classic, Blurred or Pixelated (or tune the settings), "Start
 game": a 4-letter code (no look-alike letters). Friends join with the code, a shared link
 or the QR code. Each phone gets a random secret key for that game, so a closed app lands
 back as the same player. The server alone runs phases, timers, scores and the host role:

@@ -32,7 +32,8 @@
  * tile itself does ("How to play" says it in one line). Holding a photo shows it big
  * (`main.js`, hold to look). "No →" slides the set out to the right while the new one comes in
  * from the left and snaps in place (`photos.leaving`); the first set of a game fades in.
- * "Yes" makes the player ready at once: the set stays with "✓ Ready" while its photos go in
+ * "Yes" makes the player ready at once: the set stays with a big "✓ Ready" and a small orange
+ * "Change" (`pill`) while its photos go in
  * the background (`session.sending`; if the group waits for them, the start's film leader
  * fills its ring as they come in, `views/overlays.js`). Every wait shows itself: "Picking
  * photos…" under a spinner before the first set, and the set dimmed under a spinner while
@@ -174,7 +175,8 @@ function actions(view) {
 function mine({ view, session }) {
   const me = view.me;
   const parts = { title: '', pick: '', note: '', actions: '', links: '' };
-  const ready = '<div class="mt-4 text-center"><b class="text-green">✓ Ready</b></div><button class="link" data-act="unready">Change</button>';
+  // "✓ Ready" big, so it reads across the table; "Change" a small step aside (`pill`).
+  const ready = '<div class="mt-3.5 text-center font-display text-3xl font-extrabold text-green short:mt-2 short:text-2xl">✓ Ready</div><button class="pill mx-auto mt-2" data-act="unready">Change</button>';
   // Ready from the moment "Yes" is tapped: the photos go in the background (`session.sending`).
   if (me.ready || session.sending) {
     const count = me.photoCount || (session.sending ? session.sending.count : 0);

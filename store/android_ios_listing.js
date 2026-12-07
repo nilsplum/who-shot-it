@@ -61,7 +61,7 @@ HOW IT WORKS
 
 MADE FOR PARTIES AND GAME NIGHTS
 • ${LIMITS.minPlayers} to ${LIMITS.maxPlayers} players, best played together in person
-• Classic, or Tricky: photos start blurry, zoomed in or pixelated
+• Classic, Blurred or Pixelated: photos can start blurry or in big pixels
 • Pick rounds, time and points, each option explained in one sentence
 • Reactions, a leaderboard between the photos, a secret final round and a podium at the end
 • Free, no account, no ads
@@ -98,7 +98,7 @@ export default {
     { screen: 'guess', title: 'Whose photo is it?', text: 'Random photos from your friends’ camera rolls. Tap who took it.' },
     { screen: 'photos', title: 'Bring your photos', text: 'The app picks a few at random. Tap No for new ones, Yes when you like them.' },
     { screen: 'board', title: 'Fast and right wins', text: `${LIMITS.minPlayers} to ${LIMITS.maxPlayers} players. See who guessed what, then laugh about it.` },
-    { screen: 'newgame', title: 'Play it your way', text: 'Classic, or photos that start blurry, zoomed in or pixelated.' },
+    { screen: 'newgame', title: 'Play it your way', text: 'Classic, or photos that start blurry or in big pixels.' },
     { screen: 'yours', title: 'Your photos stay yours', text: 'Nothing is shared until you tap Yes. Each photo is deleted after its round.' },
   ],
 };

@@ -584,7 +584,7 @@
 }
 
 /*
- * The three pieces nearly every screen repeats. Each is one element whose colour or
+ * The pieces several screens repeat. Each is one element whose colour or
  * size a utility next to it may change (`btn bg-yellow text-dark`, `screen h-dvh`):
  * utilities always win over these. Pieces made of several elements are built in
  * `web/js/ui.js` instead.
@@ -603,8 +603,13 @@
   .btn {
     @apply block w-full rounded-2xl bg-raised p-4 text-center text-lg font-bold active:scale-98 disabled:opacity-35;
   }
-  /* A quiet text button under the main actions ("Play without photos", "Change", …). */
+  /* A quiet text button under the main actions ("Play without photos", "Not now", …). */
   .link {
     @apply mx-auto mt-1.5 block p-2.5 text-center text-sm text-muted;
+  }
+  /* A small button in the second colour, orange on its own tint, as wide as its words: a
+     step aside from the main way (New game's "Custom", the lobby's "Change" after Yes). */
+  .pill {
+    @apply flex w-fit items-center gap-1.5 rounded-full bg-orange/15 px-3.5 py-2 text-sm font-bold text-orange active:scale-97;
   }
 }

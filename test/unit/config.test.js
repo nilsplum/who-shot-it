@@ -67,6 +67,11 @@ describe('settings', () => {
     }
     expect(presetOf({ ...SETTINGS_DEFAULTS, time: 30 })).toBeNull();
   });
+
+  test('the presets differ from one another, and the swaps left always fit a tile as one digit', () => {
+    expect(new Set(PRESETS.map((p) => JSON.stringify(p.settings))).size).toBe(PRESETS.length);
+    expect(String(LIMITS.swapsPerSet - 1)).toHaveLength(1);
+  });
 });
 
 describe('avatars and reactions', () => {

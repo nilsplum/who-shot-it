@@ -81,8 +81,8 @@ test('friends play a full game and start another one', async ({ browser }) => {
 
   // New game: a preset, then fine-tuning under "Custom", with a "?" explanation; the
   // green "Done" stays in reach below the settings.
-  await host.getByRole('button', { name: /Tricky/ }).click();
-  await expect(host.getByRole('button', { name: /Tricky/ })).toHaveAttribute('aria-pressed', 'true');
+  await host.getByRole('button', { name: /Pixelated/ }).click();
+  await expect(host.getByRole('button', { name: /Pixelated/ })).toHaveAttribute('aria-pressed', 'true');
   await host.getByRole('button', { name: 'Custom' }).click();
   await host.getByRole('button', { name: 'What does Streak bonus mean?' }).click();
   await expect(host.getByText('You get extra points.')).toBeVisible();
@@ -95,7 +95,7 @@ test('friends play a full game and start another one', async ({ browser }) => {
   await host.getByRole('button', { name: 'Done' }).click();
   await expect(host.getByRole('button', { name: 'Custom' })).toHaveAttribute('aria-pressed', 'true');
   await host.getByRole('button', { name: 'Start game' }).click();
-  await expect(host.locator('[data-act="settings"]')).toContainText('4 photos · 5 rounds · 15 s · Mix');
+  await expect(host.locator('[data-act="settings"]')).toContainText('4 photos · 5 rounds · 15 s · Pixel');
   const code = (await host.locator('[data-act="invite"]').innerText()).replace(/\s/g, '');
 
   const guests = [];
@@ -626,8 +626,9 @@ test('"Which photos" leaves out photos full of text, and screenshots if asked', 
 });
 
 test('choosing photos: a tap swaps one and shows the swaps left (✕ at none), a hold shows it big, "No →" slides in a new set', async ({ browser }) => {
-  // Twelve photos (the fixtures twice), so the deck has more than enough to swap from.
-  const phone = await openApp(browser, 'Ann', [...library, ...library]);
+  // Twenty-four photos (the fixtures four times): four on screen, every swap of the set and
+  // a new set after "No →" are all new photos.
+  const phone = await openApp(browser, 'Ann', [...library, ...library, ...library, ...library]);
   await phone.getByRole('button', { name: 'Create game' }).click();
   await phone.getByRole('button', { name: 'Custom' }).click();
   await phone.locator('[data-k="photos"][data-v="4"]').click();
@@ -653,7 +654,7 @@ test('choosing photos: a tap swaps one and shows the swaps left (✕ at none), a
   const photoOf = (i) => tiles.nth(i).locator('span').first().getAttribute('style');
   const count = tiles.nth(0).locator('[data-cell="count"]');
   const second = await photoOf(1);
-  for (const left of [2, 1, 0]) {
+  for (let left = LIMITS.swapsPerSet - 1; left >= 0; left--) {
     const before = await photoOf(0);
     await tiles.nth(0).click();
     await expect(count).toHaveText(left ? String(left) : '✕');
@@ -662,7 +663,7 @@ test('choosing photos: a tap swaps one and shows the swaps left (✕ at none), a
     expect(await photoOf(0)).not.toBe(before);
   }
   expect(await photoOf(1)).toBe(second);
-  // The fourth tap is refused: the photo stays, shakes and shows a red ✕, anew on every
+  // The next tap is refused: the photo stays, shakes and shows a red ✕, anew on every
   // refused tap (a new element, so it plays again).
   const kept = await photoOf(0);
   await tiles.nth(0).click();
@@ -674,7 +675,7 @@ test('choosing photos: a tap swaps one and shows the swaps left (✕ at none), a
   await expect.poll(() => first.evaluate((el) => el.isConnected)).toBe(false);
   await expect(nope).toHaveCount(1);
   // Felt: a light tap for each swap, two firm pulses for each refusal.
-  await expect.poll(() => phone.evaluate(() => window.felt)).toEqual(['LIGHT', 'LIGHT', 'LIGHT', 'MEDIUM', 'MEDIUM', 'MEDIUM', 'MEDIUM']);
+  await expect.poll(() => phone.evaluate(() => window.felt)).toEqual([...Array(LIMITS.swapsPerSet).fill('LIGHT'), 'MEDIUM', 'MEDIUM', 'MEDIUM', 'MEDIUM']);
   // Holding a photo shows it big until the finger lifts (anywhere); it swaps nothing.
   const box = await tiles.nth(1).boundingBox();
   await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -695,7 +696,7 @@ test('choosing photos: a tap swaps one and shows the swaps left (✕ at none), a
   await expect.poll(() => photoOf(0)).not.toBe(kept);
   await expect(phone.locator('[data-cell="leaving"]')).toHaveCount(0);
   await tiles.nth(0).click();
-  await expect(count).toHaveText('2');
+  await expect(count).toHaveText(String(LIMITS.swapsPerSet - 1));
 });
 
 test('the version gate: "✨ Update" when a newer version is out; "Update to play" only on Create game or Join, the code still typed', async ({ browser }) => {

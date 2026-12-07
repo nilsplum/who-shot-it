@@ -1,5 +1,5 @@
 /**
- * Tricky: the podium played like the game's own Tricky mode. Each place shows its player as
+ * Tricky: the podium played like the game's own photo effects. Each place shows its player as
  * a dark, pixelated shape in a little frame, with their name scrambled under it. Step by
  * step the pixels get finer and letters of the name settle, every step a light tap, the
  * pauses growing, so the table starts shouting guesses. Then the colour floods in and the

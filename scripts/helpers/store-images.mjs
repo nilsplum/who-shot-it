@@ -66,7 +66,7 @@ async function takeScreens(browser, library) {
   };
   const host = await phone(browser, library, 'Mia', '🦊');
   await host.getByRole('button', { name: 'Create game' }).click();
-  await host.getByRole('button', { name: /Tricky/ }).click();
+  await host.getByRole('button', { name: /Pixelated/ }).click();
   await snap(host, 'newgame');
   await host.getByRole('button', { name: /Classic/ }).click();
   // Four photos each: the drawn library fills a 2 x 2 choice with big tiles.

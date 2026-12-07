@@ -346,8 +346,12 @@ export const LIMITS = {
    * photos were shown never tells whose comes next (`balancedRange`).
    */
   balancedSpread: 0.4,
-  /** How many single photos a player may swap in one set (tap a photo: its tile shows how many are left as it turns); a new set starts over. */
-  swapsPerSet: 3,
+  /**
+   * How many single photos a player may swap in one set (tap a photo: its tile shows how
+   * many are left as it turns, one digit at most); a new set starts over. Each swap takes the
+   * bucket's next preview, which waits there already (`web/js/photos.js`), so none waits.
+   */
+  swapsPerSet: 10,
   /** Largest accepted JPEG. A Durable Object's SQLite row holds at most 2 MB. */
   photoMaxBytes: 1_500_000,
   /** Largest WebSocket message the room accepts from an app (all of them are tiny). */
@@ -526,13 +530,16 @@ export function normalizeSettings(input) {
 }
 
 /**
- * The two ways most groups play, offered when a game is created. A preset is a complete
- * set of settings: picking one replaces them all, and the settings sheet fine-tunes from
- * there. The first one is the defaults.
+ * The three ways most groups play, offered when a game is created ("New game",
+ * `web/js/views/newgame.js`). A preset is a complete set of settings: picking one replaces
+ * them all, and the settings sheet ("Custom") fine-tunes from there. The first one is the
+ * defaults; the two with an effect give 15 s, the time a photo needs to turn sharp and still
+ * leave a moment to guess. Zoom and Mix stay in the settings.
  */
 export const PRESETS = [
   { key: 'classic', icon: '📸', label: 'Classic', text: 'See the photo, guess whose it is.', settings: {} },
-  { key: 'tricky', icon: '🌀', label: 'Tricky', text: 'Photos start blurry, zoomed or pixelated.', settings: { mode: 'mix', time: 15 } },
+  { key: 'blur', icon: '👓', label: 'Blurred', text: 'Photos start blurry, then get sharp.', settings: { mode: 'blur', time: 15 } },
+  { key: 'pixel', icon: '👾', label: 'Pixelated', text: 'Photos start in big pixels, then get sharp.', settings: { mode: 'pixel', time: 15 } },
 ].map((p) => Object.freeze({ ...p, settings: Object.freeze(normalizeSettings({ ...SETTINGS_DEFAULTS, ...p.settings })) }));
 
 /** The preset these settings are exactly, or null when they are custom. */
