@@ -106,10 +106,11 @@ export function buildNumber(version, environment) {
  * - `min`: the oldest version that may create or join a game (`mayPlay`); an older app is
  *   asked to update (`STATUS.update`, `CLOSE.update` in `web/shared/api.js`). A player
  *   already in a game plays on, so a running game never breaks.
- * - `newest`: by platform, the newest version people can install for this server (the stores
- *   for production; TestFlight and Google Play's internal track for staging). An older app
- *   shows "✨ Update" on its start screen. Never below `min` (the deploy refuses that), so an
- *   app that must update always can.
+ * - `newest`: by platform, the newest version people can install for this server where its
+ *   `update` link leads (the stores for production; for staging TestFlight's public link,
+ *   which has a build only after Apple's beta check, and Google Play's internal track). An
+ *   older app shows "✨ Update" on its start screen. Never below `min` (the deploy refuses
+ *   that), so an app that must update always can.
  * Every value is a version or null (no minimum, no hint). Anything malformed reads as null, so
  * a missing or broken gate (local development, the tests, a server deployed before it, an
  * app that cannot reach its server) lets every app play and offers no update.

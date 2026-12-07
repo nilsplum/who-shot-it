@@ -93,9 +93,11 @@ the options answer in advance). The values live only on the live server, never i
   "Could not create a game." (creating).
 - The newest version people can install, per platform (`--newest ios=<version>`,
   `android=<version>`): older apps show a small "✨ Update" on the start screen. Set it once a
-  version can be installed (staging: in TestFlight; production: live in the App Store or on
-  Google Play); every upload prints the command for it. App Review is never blocked: the
-  minimum stays at or below a version that is out.
+  version can be installed where the hint leads (staging: on the public TestFlight link, so
+  only after Apple's beta check, which `./scripts/release-apps.sh status` shows as APPROVED,
+  and on Google Play's internal track; production: live in the App Store or on Google Play);
+  every upload prints the command for it. App Review is never blocked: the minimum stays at
+  or below a version that is out.
 
 `./scripts/release-apps.sh status` shows both servers' gates and where App Store Connect
 stands (the newest builds with their environment, TestFlight, App Review);

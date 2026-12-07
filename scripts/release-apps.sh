@@ -257,7 +257,9 @@ release_ios() {
   elif [ "$environment" = staging ]; then
     echo "→ iPhone: putting it into TestFlight's groups (the team at once, the public link after Apple's beta check)"
     node scripts/helpers/app-store.mjs testflight staging --wait
-    tell_newest ios "TestFlight"
+    # Staging's "✨ Update" opens the public link (`update` in web/shared/config.js), which
+    # has the build only once Apple's beta check approved it; the team has it at once.
+    tell_newest ios "TestFlight's public link, after Apple's beta check (./scripts/release-apps.sh status: APPROVED)"
   else
     echo "✓ Uploaded $version ($build) for App Review (it is not in TestFlight, which has only staging builds); to send it: ./scripts/release-apps.sh production ios --submit"
   fi
