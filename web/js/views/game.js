@@ -1,7 +1,7 @@
 /**
  * A round on screen: the round counter, the timer bar, the photo (with ⚑ to flag it), one
  * card per player to pick from (everyone answers, the owner included, and anyone may pick
- * themselves), who has answered, and the reveal.
+ * themselves), how many have answered, and the reveal.
  *
  * Mechanisms: shown in the `load`, `show` and `reveal` phases. The game's photos are
  * loaded ahead into memory (`upcoming.js`): the stage paints the round's photo from there
@@ -10,10 +10,12 @@
  * the `stage` part changes, gives the timer bar (`#tbar`) its animation (`syncBar`) and
  * vibrates when the photo appears (`main.js` `moments`). The bar is a part of its own: on
  * the reveal it changes from the answer time's look to the look time's (`ui.timerBar`), and
- * so gets an animation of its own (the look time's). Tapping a player
- * in the "who has answered" row opens "Remove?" (`views/sheets.js`) for the host, and for
- * everyone while that player is offline. The scores live on the leaderboard between the
- * rounds; the reveal shows only my own points of the round, rising off my card for a
+ * so gets an animation of its own (the look time's). The cards stand in join order, the
+ * same every round (`round.options`, `rules.js`), so a name is where it was. Under them a row
+ * of simple people counts the answers (`round.answers`), never saying who or in which order:
+ * the owner often answers first, and that would give them away. Removing a player during a
+ * game happens on the leaderboard (`views/board.js`). The scores live on the leaderboard
+ * between the rounds; the reveal shows only my own points of the round, rising off my card for a
  * moment (or, when my streak earned a bonus, settling above my streak's badge while the
  * streak's story is told, `web/js/streak.js`). While someone else flagged the photo (`round.flag`, not mine), the stage says so
  * instead of showing it and the cards wait; the flagger keeps the photo under the report
@@ -37,17 +39,16 @@
  * side by side stacks them (a container query on the card), so 16 players fit the smallest
  * phone with the photo still a third of the screen. The photo never changes size within a
  * round, so an effect (the pixel canvas is drawn at the photo's size) and the cards stay
- * put: the cards hold their place, invisible, until the photo is there, and "who has
- * answered" (up to two rows of small avatars) and the reactions share one bottom area of
- * fixed height, aligned to the bottom edge like "Show again" and "Play again" on the other
- * screens.
+ * put: the cards hold their place, invisible, until the photo is there, and the count of
+ * answers (up to two rows of small people) and the reactions share one bottom area of fixed
+ * height, aligned to the bottom edge like "Show again" and "Play again" on the other screens.
  *
  * Invariants: a card shows only the avatar and the name, in the same place before and
  * after the reveal, so the eye stays where it was. On the reveal the owner's card turns
  * green with a ✓, my wrong pick red with a ✗ (colour never carries the meaning alone).
  */
 
-import { LEAVE_BUTTON, SPINNER, avatar, barTitle, esc, progress, reactionsRow, removable, streakBadge, timerBar, topBar } from '../ui.js';
+import { LEAVE_BUTTON, SPINNER, avatar, barTitle, esc, progress, reactionsRow, streakBadge, timerBar, topBar } from '../ui.js';
 
 function bar(view) {
   return topBar(LEAVE_BUTTON, barTitle(`${view.round.n} / ${view.round.total}`));
@@ -168,15 +169,24 @@ function cards(view, { picked, late, photo }) {
 }
 
 /**
- * Who has answered: a small avatar per player, with the dashed ring while the round waits
- * for them, the red warning light while they are offline (the round does not wait for them,
- * `ui.avatar`). A player this phone may remove is a button for "Remove?" (`ui.removable`).
+ * A simple person (a head over shoulders): filled in the yellow once it stands for an answer,
+ * a quiet outline before; `fresh` (the newest answer) pops in.
  */
-function dots(view) {
+const person = (filled, fresh) =>
+  `<svg class="size-6 ${filled ? 'fill-yellow' : 'fill-none stroke-line-strong'} ${fresh ? 'animate-appear motion-reduce:animate-none' : ''}" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"${filled ? ' data-cell="answer"' : ''}><circle cx="10" cy="6" r="3.6"/><path d="M3.2 18.2c0-4 3-6.6 6.8-6.6s6.8 2.6 6.8 6.6z" stroke-linejoin="round"/></svg>`;
+
+/**
+ * How many have answered, never who: one person per player at the table, filling in from the
+ * left as answers come in (`round.answers`; an older server sends none, then all stay empty).
+ * The row changes only when the count does, so only a new answer pops. Screen readers hear
+ * "2 of 5 have answered".
+ */
+function answerCount(view) {
   if (view.phase !== 'show') return '';
-  const answered = new Set(view.round.answered);
-  const dot = (p) => removable(view, p, avatar(p, 'sm', { waiting: !answered.has(p.id), offline: !p.connected }));
-  return `<div class="flex flex-wrap justify-center gap-1">${view.players.map(dot).join('')}</div>`;
+  const of = view.players.length;
+  const n = Math.min(view.round.answers || 0, of);
+  const people = Array.from({ length: of }, (_, i) => person(i < n, i === n - 1));
+  return `<div class="flex flex-wrap justify-center gap-1" role="img" aria-label="${n} of ${of} have answered" data-answers="${n}">${people.join('')}</div>`;
 }
 
 /** On the reveal, the reactions: they wait while the reveal plays and fade in at its end (`data-after`). */
@@ -199,14 +209,14 @@ export function gameScreen(c, state) {
       <div data-part="timer"></div>
       <div class="relative min-h-0 flex-1 overflow-hidden rounded-3xl bg-stage" data-part="stage"></div>
       <div data-part="opts"></div>
-      <div class="mt-3 flex h-15 flex-col justify-end"><div data-part="dots"></div><div data-part="after"></div></div>
+      <div class="mt-3 flex h-15 flex-col justify-end"><div data-part="count"></div><div data-part="after"></div></div>
     </div>`,
     parts: {
       bar: bar(view),
       timer: timerBar(view.phase === 'reveal' ? 'look' : 'answer'),
       stage: stage(view, state),
       opts: cards(view, state),
-      dots: dots(view),
+      count: answerCount(view),
       after: after(view, state.reactions),
     },
   };

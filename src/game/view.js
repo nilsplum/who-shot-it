@@ -11,7 +11,10 @@
  * - Built from an explicit list of fields, never by copying a player or the room, so a
  *   player's secret `key` can never leak.
  * - The owner of the photo on screen stays hidden until the reveal, and so do the other
- *   players' picks: before that an app only learns who has answered, and its own pick.
+ *   players' picks: before that an app only learns how many have answered
+ *   (`round.answers`), never who or in which order (the owner often answers first, which
+ *   would give them away), and its own pick. The cards come in join order
+ *   (`round.options`, `rules.js`), which says nothing about the owner either.
  * - Who flagged a photo stays hidden: an app only learns that it is flagged, and whether
  *   by itself (`round.flag.mine`, so it shows the report sheet while the others wait).
  * - The phase's timer: `left` (ms) and `total` (its full length, from `timerMs`), with
@@ -88,7 +91,7 @@ function roundView(room, playerId, now) {
     mode: g.mode,
     zoom: g.zoom,
     options: g.options.filter((id) => playerById(room, id)),
-    answered: Object.keys(g.answers),
+    answers: Object.keys(g.answers).length,
     myPick: g.answers[playerId] ? g.answers[playerId].pick : null,
     owner: revealed ? entry.owner : null,
     results: revealed ? g.results : null,

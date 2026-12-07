@@ -173,13 +173,20 @@ function startGame(room, now, rng) {
   startRound(room, 1, now, rng);
 }
 
-/** Owner plus everyone else, or owner plus 3 random others with "Answers: Only 4". */
+/**
+ * The round's answer cards: everyone, or with "Answers: Only 4" the owner and 3 random
+ * others. Always in join order (the order of the lobby), never shuffled, so every card keeps
+ * its place from round to round and a finger finds a name where it was; a player who leaves
+ * takes their card with them and the others close up. Join order says nothing about whose
+ * photo it is: the owner's card is wherever its player always stands. A loop over the
+ * room's few players.
+ */
 function answerOptions(room, owner, rng) {
   const ids = room.players.map((p) => p.id);
   const limit = room.settings.answers;
-  if (!limit) return shuffle(ids, rng);
-  const others = shuffle(ids.filter((id) => id !== owner), rng).slice(0, limit - 1);
-  return shuffle([owner, ...others], rng);
+  if (!limit) return ids;
+  const chosen = new Set([owner, ...shuffle(ids.filter((id) => id !== owner), rng).slice(0, limit - 1)]);
+  return ids.filter((id) => chosen.has(id));
 }
 
 function startRound(room, n, now, rng) {

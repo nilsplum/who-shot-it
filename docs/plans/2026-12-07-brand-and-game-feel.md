@@ -10,6 +10,8 @@ What only the operator can do, and what is worth knowing, kept up to date with e
 **Done**
 - The warm colours and the sticker logo (commit 2): every screen, the icons and launch screens
   of both apps, the store icons and the Android banner are drawn again and committed.
+- A fairer round (commit 3): the cards in join order, a count of people instead of names,
+  removing on the leaderboard.
 
 **To do by hand**
 - After the last commit: merge into `main`, then the staging release, on the operator's go
@@ -242,7 +244,12 @@ painting cheaper).
 `web/js/views/game.js` (the person icons), `web/js/ui.js` (the icon), `web/js/views/board.js`
 (removable avatars with the offline ring), tests (rules, view, e2e), README.
 
-Status: planned.
+Status: done (7 December 2026). The person is drawn in `views/game.js`, its only screen (not
+`ui.js`); the avatar's dashed "waiting" ring went with the old row, its only user. The
+unit, integration and game tests pass; the phone-speed test's single "No" over its limit came
+back once (351 ms) while the Mac carried a load average of 20 on 8 cores, the cause the
+lobby plan already found (`2026-11-25-lobby-and-start.md`, decision log); this commit does
+not touch the lobby.
 
 ### Commit 4: the emoji pause before the next photo
 
@@ -306,5 +313,8 @@ Status: planned.
 - **Join order for the cards:** the order everyone already knows from the lobby; it says
   nothing about whose photo it is. A random order fixed per game would do the same but needs
   saving; join order needs nothing.
+- **The count fills from the left, not by seat:** a filled person never stands for a
+  particular player, so the row says how many and nothing else. An older server sends no
+  count, and the people simply stay empty.
 - **Next waits the board's last second:** the same quiet second as with automatic rounds, so
   nobody taps a name by accident; nothing else about the timing changes.

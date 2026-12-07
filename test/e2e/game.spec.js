@@ -233,6 +233,14 @@ test('friends play a full game and start another one', async ({ browser }) => {
       const rows = host.locator('[data-part="board"] [data-rank]');
       await expect(rows).toHaveCount(3);
       await expect(rows.first()).toContainText(/[✓✗] /);
+      // The place to remove a player during a game: on the host's phone the two other avatars
+      // open "Remove?"; a guest may remove only a player who is offline, and nobody is.
+      await expect(host.locator('[data-part="board"] [data-act="remove"]')).toHaveCount(2);
+      await expect(ben.locator('[data-part="board"] [data-act="remove"]')).toHaveCount(0);
+      await host.getByRole('button', { name: 'Ben: remove from game' }).click();
+      await expect(host.getByRole('heading', { name: 'Remove Ben?' })).toBeVisible();
+      await host.getByRole('button', { name: 'Cancel' }).click();
+      await expect(host.getByRole('heading', { name: 'Remove Ben?' })).toHaveCount(0);
       // Its entrance starts in the old order and ends in the new one: top to bottom by rank,
       // each row showing its new rank.
       const standing = () => rows.evaluateAll((els) => els
@@ -511,14 +519,20 @@ test('a full table fits the smallest phones: 16 players on every screen of a gam
     for (let round = 1; round <= 5; round++) {
       for (const page of phones) await expect(page.getByText(`${round} / 5`, { exact: true })).toBeVisible();
       if (round === 1) {
-        // Guessing: 16 cards, the photo and "who has answered" all on screen. Ben's own dot
-        // has the dashed ring until he answers.
+        // Guessing: 16 cards, the photo and the count of answers all on screen. The count says
+        // how many, never who: one person per player, as many filled as it says, and Ben's
+        // answer adds one (the bots answer meanwhile, so it counts up at least by his).
         for (const page of phones) await fits(page);
-        // The bots answer meanwhile, and every answer repaints the row (`styleOf`).
-        const ring = (page, i) => styleOf(page, '[data-part="dots"] > * > *', 'borderTopStyle', i);
-        expect(await ring(guests[0], 1)).toBe('dashed');
+        const count = guests[0].locator('[data-part="count"] > [role="img"]');
+        const told = async () => Number(await count.getAttribute('data-answers'));
+        await expect(count).toHaveAttribute('aria-label', /^\d+ of 16 have answered$/);
+        const before = await told();
         await guests[0].locator('[data-act="answer"]').first().click();
-        await expect.poll(() => ring(guests[0], 1)).toBe('solid');
+        await expect.poll(told).toBeGreaterThan(before);
+        await expect.poll(() => guests[0].evaluate(() => {
+          const row = document.querySelector('[data-part="count"] > [role="img"]');
+          return !row || row.querySelectorAll('[data-cell="answer"]').length === Number(row.dataset.answers);
+        })).toBe(true);
       }
       for (const page of phones) {
         if (round > 1 || page !== guests[0]) await page.locator('[data-act="answer"]').first().click();

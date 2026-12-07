@@ -44,7 +44,7 @@ function viewOf(g) {
   const results = Object.fromEntries(g.players.map((p) => [p.id, { pick: p.pick, points: p.points }]));
   return {
     phase: 'reveal', code: 'DRFT', me: { id: g.me }, hostId: 'p0', players, settings: { time: 20 },
-    round: { n: g.round.n, total: g.round.total, photo: 'photo', mode: 'classic', options: players.map((p) => p.id), answered: [], flag: null, owner: g.owner, results },
+    round: { n: g.round.n, total: g.round.total, photo: 'photo', mode: 'classic', options: players.map((p) => p.id), answers: 0, flag: null, owner: g.owner, results },
   };
 }
 

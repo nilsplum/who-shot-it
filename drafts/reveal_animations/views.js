@@ -80,14 +80,14 @@ export function revealScreen(g) {
       <div data-part="timer"></div>
       <div class="relative min-h-0 flex-1 overflow-hidden rounded-3xl bg-stage" data-part="stage"></div>
       <div data-part="opts"></div>
-      <div class="mt-3 flex h-15 flex-col justify-end"><div data-part="dots"></div><div data-part="after"></div></div>
+      <div class="mt-3 flex h-15 flex-col justify-end"><div data-part="count"></div><div data-part="after"></div></div>
     </div>`,
     parts: {
       bar: topBar(LEAVE_BUTTON, barTitle(`${g.round.n} / ${g.round.total}`)),
       timer: timerBar('look'),
       stage: stage(),
       opts: `<div class="mt-3 grid ${d.grid}">${g.players.map((p) => revealCard(g, d, p)).join('')}</div>`,
-      dots: '',
+      count: '',
       after: `<div class="rv-waits data-go:animate-fade" data-after>${reactionsRow(REACTIONS)}</div>`,
     },
   };

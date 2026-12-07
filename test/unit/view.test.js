@@ -26,16 +26,22 @@ test("no player key, not even the viewer's own or a blocked player's, appears in
   expect(view).not.toContain('banned');
 });
 
-test('the owner and the picks stay hidden until the reveal', () => {
+test('the owner, the picks and who has answered stay hidden until the reveal', () => {
   let room = inShow();
   const now = T0 + TIMING.countdownMs;
   const owner = room.game.plan[0].owner;
   const ann = idOf(room, 'Ann');
+  const ben = idOf(room, 'Ben');
+  const before = viewFor(room, ben, now + 1000);
   room = apply(room, { type: 'answer', playerId: ann, pick: owner }, now + 1000, rng);
-  const view = viewFor(room, idOf(room, 'Ben'), now + 1000);
+  const view = viewFor(room, ben, now + 1000);
   expect(view.round.owner).toBeNull();
   expect(view.round.results).toBeNull();
-  expect(view.round.answered).toEqual([ann]);
+  // Only how many have answered: the round of the view says nothing about who (the owner
+  // often answers first). Apart from the count, Ann's answer changed nothing Ben sees.
+  expect(before.round.answers).toBe(0);
+  expect(view.round.answers).toBe(1);
+  expect({ ...view.round, answers: 0 }).toEqual(before.round);
   expect(view.round.myPick).toBeNull();
   expect(viewFor(room, ann, now + 1000).round.myPick).toBe(owner);
   expect(JSON.stringify(view)).not.toContain(`"pick"`);

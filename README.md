@@ -103,7 +103,8 @@ asks, and after a No anyone's "Start now" starts it): the film leader, which fir
 (the photos still on their way come in, the game is dealt, which photos in which random
 order, and every phone gets the first photo; its ring fills meanwhile), then counts 3-2-1,
 the same on every phone →
-per round *load* (every phone holds the photo, at once for round 1) → *show* → *reveal* →
+per round *load* (every phone holds the photo, at once for round 1) → *show* (the answer
+cards in join order, the same every round; a count of how many answered, never who) → *reveal* →
 *board* (the leaderboard; holding "Show again" shows the photo to everyone and
 stops the clock; when its time is up it waits until every phone holds the next round's
 photo) → *end*. The last photo's reveal goes straight to *end*, and the board before it says
@@ -134,7 +135,7 @@ memory only; a photo's link works only until its round is over.
 
 **Keeping it friendly.** Anyone can flag the photo on screen (⚑): the others stop seeing
 it and the round waits; Delete photo deletes it for everyone at once, and after 15 s it goes
-by itself. The host can remove a player (they may join again with the code) or block them
+by itself. The host can remove a player (in the lobby, or on the leaderboard during a game; they may join again with the code) or block them
 (never again in that game: a phone keeps its keys of its last 20 games, so only reinstalling
 the app gets around it). A player who is offline shows red on every phone and anyone can
 remove them, never block; the room never removes anyone by itself. Nicknames with blocked words become "Player".

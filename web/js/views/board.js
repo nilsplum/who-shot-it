@@ -3,7 +3,11 @@
  * their pick of this round (✓ and the name in green, or ✗ and the name in red) and the
  * points it won as a chip next to the total, the leader's gold medal, the streak of everyone
  * who has one (right answers in a row, 2 or more) as a small badge on their avatar, the
- * reactions, the host's "Next" when the host decides, and "Show again".
+ * reactions, the host's "Next" when the host decides, and "Show again". It is the place to
+ * remove a player during a game: an avatar this phone may remove is a button for "Remove?"
+ * (`ui.removable`: the host anyone, everyone a player who is offline, whose avatar carries
+ * the red warning light). The round itself never waits for an offline player, so nothing is
+ * lost by doing it between the photos.
  *
  * Mechanisms: shown in the `board` phase, after each round's reveal but the last one (the
  * last reveal ends the game, `rules.js`). The markup is always the board's final state (the
@@ -34,14 +38,15 @@
  * reactions and the buttons always stay on screen.
  *
  * Invariants: nothing in the `board` part changes while the board is on screen unless the
- * players do (the loading bar is a part of its own), and its markup never depends on the
- * entrance, so a repaint can neither restart nor cut it. Ties share a rank and keep join
+ * players do (someone leaves, goes offline or comes back, the host changes; the loading bar
+ * is a part of its own), and its markup never depends on the entrance, so a repaint can
+ * neither restart nor cut it (a repainted board simply shows its final state, `board.js`). Ties share a rank and keep join
  * order. Every row says the same in words for screen readers. The list has room at its
  * sides for a row lifted by `data-lift`: a list that scrolls vertically scrolls sideways
  * too, so a bigger row without that room would make it scroll sideways.
  */
 
-import { LEAVE_BUTTON, avatar, esc, progress, reactionsRow, streakBadge, topBar } from '../ui.js';
+import { LEAVE_BUTTON, avatar, esc, progress, reactionsRow, removable, streakBadge, topBar } from '../ui.js';
 
 /** Players ranked by `score(p)`, ties in join order: [{ p, rank, index }]. */
 function ranking(players, score) {
@@ -90,7 +95,7 @@ function rows(view) {
     const said = `${ordinal(rank)}, ${esc(p.name)}, ${line.said}${streak >= 2 ? `, ${streak} right in a row` : ''}, ${p.score} points`;
     const chip = points ? `<span class="inline-block rounded-full bg-green-dark px-2 py-0.5 text-sm text-green tabular-nums ${APPEARS}" data-cell="gain">+${points}</span>` : '';
     return `<div class="${ROW} ${p.id === view.me.id ? 'border-l-yellow' : 'border-l-transparent'}" data-shift="${from.index - index}" data-rank="${rank}" data-was="${from.rank}" aria-label="${said}">
-      <span class="inline-block w-6.5 text-center ${NUMBER} ${APPEARS}" data-cell="rank">${rank}</span><span class="relative inline-grid shrink-0" data-cell="who">${avatar(p, 'lg')}${rank === 1 && p.score > 0 ? MEDAL : ''}${streak >= 2 ? `<span class="absolute -right-2 -bottom-1.5 z-2">${streakBadge(streak, 'small')}</span>` : ''}</span><div class="flex min-w-0 flex-1 flex-col"><b class="truncate text-xl">${esc(p.name)}</b>${line.html}</div>
+      <span class="inline-block w-6.5 text-center ${NUMBER} ${APPEARS}" data-cell="rank">${rank}</span><span class="relative inline-grid shrink-0" data-cell="who">${removable(view, p, avatar(p, 'lg', { offline: !p.connected }))}${rank === 1 && p.score > 0 ? MEDAL : ''}${streak >= 2 ? `<span class="absolute -right-2 -bottom-1.5 z-2">${streakBadge(streak, 'small')}</span>` : ''}</span><div class="flex min-w-0 flex-1 flex-col"><b class="truncate text-xl">${esc(p.name)}</b>${line.html}</div>
       ${chip}<b class="${NUMBER} text-yellow tabular-nums data-go:animate-lb-hit motion-reduce:animate-none" data-cell="total" data-from="${p.score - points}">${p.score}</b></div>`;
   }).join('');
 }

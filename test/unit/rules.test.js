@@ -365,10 +365,27 @@ describe('rounds', () => {
     expect(d.room.game.zoom.x).toBeLessThanOrEqual(80);
   });
 
-  test('"Answers: Only 4" lists the owner and three others', () => {
+  test('the cards keep their places: join order every round; a player who leaves takes theirs, the others close up', () => {
+    const names = ['Ann', 'Ben', 'Cleo', 'Dan'];
+    const d = loadAll(started(names));
+    const ids = names.map((name) => idOf(d.room, name));
+    expect(d.room.game.options).toEqual(ids);
+    // Ben leaves on the leaderboard; the next round's cards are the others, still in join order.
+    d.reveal().wait(TIMING.revealMs);
+    expect(d.room.phase).toBe('board');
+    d.by('Ben', 'leave');
+    for (const p of d.room.players) d.do('loaded', { playerId: p.id, round: 2 });
+    d.wait(TIMING.boardMs);
+    expect(d.room.game.round).toBe(2);
+    expect(d.room.game.options).toEqual([ids[0], ids[2], ids[3]]);
+  });
+
+  test('"Answers: Only 4" lists the owner and three others, in join order', () => {
     const d = started(['A', 'B', 'C', 'D', 'E', 'F'], { answers: 4 });
-    expect(d.room.game.options).toHaveLength(4);
-    expect(d.room.game.options).toContain(ownerOf(d));
+    const options = d.room.game.options;
+    expect(options).toHaveLength(4);
+    expect(options).toContain(ownerOf(d));
+    expect(options).toEqual(d.room.players.map((p) => p.id).filter((id) => options.includes(id)));
   });
 });
 

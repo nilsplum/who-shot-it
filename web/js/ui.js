@@ -32,39 +32,33 @@ export const colourOf = (emoji) => `var(--color-p${Math.max(0, EMOJIS.indexOf(em
 
 /** Avatar sizes; the emoji grows with the circle. */
 const AVATAR_SIZES = {
-  sm: 'size-6 text-xs', // who has answered (16 fit in two rows on the smallest phone), the lobby's pills, the compact cards
+  sm: 'size-6 text-xs', // the lobby's pills, the compact cards
   md: 'size-8 text-lg', // the ranking under the podium, the cards for 5 to 9 players
-  lg: 'size-10 text-3xl', // the cards for up to 4 players, the leaderboard
+  lg: 'size-10 text-3xl', // the cards for up to 4 players, the leaderboard (where a tap may remove the player)
   xl: 'size-13 text-4xl', // the podium
 };
 
 /**
- * How a player who is offline looks wherever they are shown (the lobby's pill, the avatar in
- * "who has answered"): red border and background, glowing slowly like a warning light
- * (`animate-beacon`), so the others see at once who is missing and may remove them
- * (`canRemove`). It brings its own animation, so nothing else animates the same element.
+ * How a player who is offline looks wherever they are shown (the lobby's pill, their avatar
+ * on the leaderboard, the "Remove?" sheet): red border and background, glowing slowly like a
+ * warning light (`animate-beacon`), so the others see at once who is missing and may remove
+ * them (`canRemove`). It brings its own animation, so nothing else animates the same element.
  */
 export const OFFLINE_LOOK = 'border-solid border-red bg-red-dark animate-beacon motion-reduce:animate-none';
 
-/**
- * The avatar's ring and fill: the player's colour; while the game waits for the player (in
- * "who has answered", not yet answered) a dashed grey ring on the plain card colour; offline,
- * the red warning light. Waiting is never shown by fading: a faded avatar reads as "gone", a
- * dashed one as "not yet".
- */
+/** The avatar's ring and fill: the player's colour, or offline the red warning light. */
 const AVATAR_RINGS = {
   on: 'border-solid border-player bg-player-fill',
-  waiting: 'border-dashed border-line-strong bg-card',
   offline: OFFLINE_LOOK,
 };
 
 /**
- * A round avatar for a player (`{ avatar }`) in their colour; `waiting` gives it the dashed
- * ring, `offline` the red one (it wins over `waiting`), `extra` adds classes (margin,
- * animation; never with `offline`, which animates already).
+ * A round avatar for a player (`{ avatar }`) in their colour; `offline` gives it the red
+ * ring, `extra` adds classes (margin, animation; never with `offline`, which animates
+ * already).
  */
-export const avatar = (player, size = 'md', { waiting = false, offline = false, extra = '' } = {}) =>
-  `<span class="inline-grid shrink-0 place-items-center rounded-full border-2 leading-none ${AVATAR_RINGS[offline ? 'offline' : waiting ? 'waiting' : 'on']} ${AVATAR_SIZES[size]} ${extra}" style="--player:${colourOf(player.avatar)}">${esc(player.avatar)}</span>`;
+export const avatar = (player, size = 'md', { offline = false, extra = '' } = {}) =>
+  `<span class="inline-grid shrink-0 place-items-center rounded-full border-2 leading-none ${AVATAR_RINGS[offline ? 'offline' : 'on']} ${AVATAR_SIZES[size]} ${extra}" style="--player:${colourOf(player.avatar)}">${esc(player.avatar)}</span>`;
 
 /**
  * Whether this phone may remove player `p` (a tap opens the "Remove?" sheet,
@@ -74,9 +68,8 @@ export const avatar = (player, size = 'md', { waiting = false, offline = false, 
 export const canRemove = (view, p) => p.id !== view.me.id && (view.hostId === view.me.id || !p.connected);
 
 /**
- * Player `p` as a list shows them (`inner`: the lobby's pill, an avatar of "who has
- * answered"): when this phone may remove them (`canRemove`), a button that opens the "Remove?"
- * sheet, named for screen readers (and the tests) by who it is and whether they are offline;
+ * Player `p` as a list shows them (`inner`: the lobby's pill, an avatar on the leaderboard):
+ * when this phone may remove them (`canRemove`), a button that opens the "Remove?" sheet, named for screen readers (and the tests) by who it is and whether they are offline;
  * otherwise just `inner`, in a `<div>` with the classes `cls` when there are any.
  */
 export function removable(view, p, inner, cls = '') {

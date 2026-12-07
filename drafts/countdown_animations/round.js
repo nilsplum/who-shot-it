@@ -38,7 +38,7 @@ export function paintRound(root) {
   const players = PLAYERS.map(([name, avatar], i) => ({ id: `p${i}`, name, avatar, connected: true }));
   const view = {
     phase: 'show', code: 'DRFT', me: { id: 'p2' }, hostId: 'p0', players, settings: { time: 20 },
-    round: { n: 1, total: 10, photo: 'first', mode: 'classic', options: players.map((p) => p.id), answered: [], flag: null },
+    round: { n: 1, total: 10, photo: 'first', mode: 'classic', options: players.map((p) => p.id), answers: 0, flag: null },
   };
   createPainter(root)(gameScreen({ view }, { picked: null, late: false, photo: 'ok', src: photo(), loading: null, reactions: REACTIONS }));
   return root.firstElementChild;

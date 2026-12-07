@@ -65,7 +65,7 @@
   --color-ink: #f7f3ea; /* text */
   --color-muted: #b6a898; /* quiet text and icons; with `hint`, the reveal's quiet timer */
   --color-hint: #827568; /* placeholders */
-  --color-line-strong: #63554a; /* dashed lines: the lobby's photo card, a player the game waits for (pill, avatar ring) */
+  --color-line-strong: #63554a; /* dashed lines: the lobby's photo card and the pill of a player the game waits for; the outline of an answer still to come */
   --color-white: #fff;
 
   /* After the yellow, two warmer colours, each with its own job, and the signals. Red is
@@ -156,7 +156,7 @@
      on the same timing, so they travel as one strip and never overlap. */
   --animate-set-out: set-out 0.42s cubic-bezier(0.3, 1.25, 0.5, 1) both;
   --animate-set-in: set-in 0.42s cubic-bezier(0.3, 1.25, 0.5, 1) both;
-  --animate-appear: appear 0.35s var(--ease-bounce); /* the leaderboard: a round's points, a new rank */
+  --animate-appear: appear 0.35s var(--ease-bounce); /* the leaderboard: a round's points, a new rank; the newest answer under the cards */
   --animate-lb-hit: lb-hit 0.38s ease-out; /* the leaderboard: a total, hit by its coin */
   --animate-lb-medal: lb-medal 0.5s var(--ease-bounce) both; /* the leaderboard: the gold medal landing on a leader */
   --animate-smash: smash 0.6s ease-out both; /* FINAL ROUND falling onto the leaderboard (it lands at 45%, web/js/board.js) */
