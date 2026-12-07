@@ -280,14 +280,6 @@ test('friends play a full game and start another one', async ({ browser }) => {
       const rows = host.locator('[data-part="board"] [data-rank]');
       await expect(rows).toHaveCount(3);
       await expect(rows.first()).toContainText(/[✓✗] /);
-      // The place to remove a player during a game: on the host's phone the two other avatars
-      // open "Remove?"; a guest may remove only a player who is offline, and nobody is.
-      await expect(host.locator('[data-part="board"] [data-act="remove"]')).toHaveCount(2);
-      await expect(ben.locator('[data-part="board"] [data-act="remove"]')).toHaveCount(0);
-      await host.getByRole('button', { name: 'Ben: remove from game' }).click();
-      await expect(host.getByRole('heading', { name: 'Remove Ben?' })).toBeVisible();
-      await host.getByRole('button', { name: 'Cancel' }).click();
-      await expect(host.getByRole('heading', { name: 'Remove Ben?' })).toHaveCount(0);
       // Its entrance starts in the old order and ends in the new one: top to bottom by rank,
       // each row showing its new rank.
       const standing = () => rows.evaluateAll((els) => els
@@ -324,6 +316,18 @@ test('friends play a full game and start another one', async ({ browser }) => {
       await expect(host.locator('#look').getByRole('img', { name: 'Photo' })).toBeVisible();
       await guests[0].mouse.up();
       await expect(host.locator('#look img')).toHaveCount(0);
+    }
+    if (round === 3) {
+      // The place to remove a player during a game: on the host's phone the two other avatars
+      // open "Remove?"; a guest may remove only a player who is offline, and nobody is. On a
+      // board of its own: a board runs on the room's clock, and round 2's checks fill its time.
+      await expect(host.getByRole('heading', { name: 'Round 3 of 5' })).toBeVisible();
+      await expect(host.locator('[data-part="board"] [data-act="remove"]')).toHaveCount(2);
+      await expect(ben.locator('[data-part="board"] [data-act="remove"]')).toHaveCount(0);
+      await host.getByRole('button', { name: 'Ben: remove from game' }).click();
+      await expect(host.getByRole('heading', { name: 'Remove Ben?' })).toBeVisible();
+      await host.getByRole('button', { name: 'Cancel' }).click();
+      await expect(host.getByRole('heading', { name: 'Remove Ben?' })).toHaveCount(0);
     }
     if (round === 4) {
       // The board before the last photo keeps the standings secret: FINAL ROUND lands with a
