@@ -308,6 +308,29 @@
 }
 
 /*
+ * The opening's geometry (views/overlays.js `introScreen`, played by web/js/intro.js): the
+ * viewfinder's frame its corners mark at the end, and the way each corner takes there from its
+ * place in the launch screen's logo (`--launch`, the logo's side, which the view sets from
+ * LAUNCH_LOGO). All of it is relative to the screen's middle and size, where both phones'
+ * launch screens draw the logo, and never to the safe areas: the iPhone's web view learns
+ * them only some time after the page has loaded, so a frame that followed them moved under
+ * the story and squeezed the logo before it opened. The frame keeps clear of the status bar
+ * and the home indicator by its own margin instead.
+ * - `--frame-x`, `--frame-y`: the frame's distance from the screen's sides and from its top
+ *   and bottom (the same, so the corners fly out evenly from the middle).
+ * - `--edge`: where a corner's stroke begins in its drawing (`icon.svg#corner`: at 13.5 of 50).
+ * - `--to-x`, `--to-y`: how far the top left corner travels from the middle of its quarter of
+ *   the logo, at half its size, to its place at the frame; the other three mirror it.
+ */
+@utility intro {
+  --frame-x: --spacing(4);
+  --frame-y: max(--spacing(16), 8vh);
+  --edge: calc(var(--launch) * 0.27);
+  --to-x: calc(50vw - var(--frame-x) - var(--launch) * 0.75 + var(--edge));
+  --to-y: calc(50vh - var(--frame-y) - var(--launch) * 0.75 + var(--edge));
+}
+
+/*
  * The reveal of a round (views/game.js), played by `web/js/reveal.js` one step after the
  * other: while the screen has `data-playing`, a card whose result is not out yet looks as it
  * did in the round (`reveal-plain`; `reveal-mine`: still yellow, my pick), and its ✓ or ✗

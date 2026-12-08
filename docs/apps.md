@@ -21,7 +21,12 @@ Official plugins: `@capacitor/app` (invite links, Android back button, resume),
 until the opening's first frame is ready, `hideLaunchScreen` in `web/js/phone.js`; at most
 `launchShowDuration` in `capacitor.config.json`). `capacitor.config.json` also gives the
 web view the app's dark (`backgroundColor`, pinned by `test/unit/config.test.js`), so no
-white shows before the page. The page reaches every plugin as
+white shows before the page, and sets up Capacitor's own `SystemBars` on Android: the web
+view lies under the status and navigation bars from its first frame
+(`initialViewportFitValueHint`, the page's `viewport-fit=cover`, pinned there too) instead of
+growing to the whole screen once the page is there (which shifted the opening while it
+played), and the page reads the bars' size from the web view itself (`insetsHandling`
+`native`: `env(safe-area-inset-*)`, without copies injected into the page). The page reaches every plugin as
 `window.Capacitor.Plugins.<name>` (`web/js/phone.js`). The page's scripts have no build
 step; only its stylesheet is built (`scripts/helpers/styles.sh`), which
 `./scripts/release-apps.sh` does before every copy of `web/` into the apps.

@@ -39,8 +39,9 @@ export const APP = {
 
 /**
  * The side of the logo on the phones' launch screens (the logo for dark backgrounds, in the
- * middle of the app's dark), and so of the opening's first frame (`web/js/intro.js`
- * `launchLogo`), which must sit exactly where the launch screen left it. One size on every
+ * middle of the app's dark), and so of the opening's first frame (`--launch`, set by
+ * `views/overlays.js` `introScreen`), which must sit exactly where the launch screen left it,
+ * in the middle of the screen. One size on every
  * phone: points on the iPhone (its launch storyboard, `LaunchScreen.storyboard`, which
  * restates it under `test/unit/config.test.js`), dp on Android (its launch screen draws the
  * icon in the middle), and both are the web view's px. `scripts/helpers/app-assets.mjs`

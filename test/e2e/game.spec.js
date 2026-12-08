@@ -1,7 +1,8 @@
 /**
  * The opening on every start of the app (the launch screen giving way to it, felt beat by
  * beat, the photos waiting for it, a tap skips it, a still frame with Reduce Motion, never
- * on the website). Friends play a whole game on three phones (the
+ * on the website), starting as the launch screen's logo in the middle of the screen even when
+ * the screen grows before it opens. Friends play a whole game on three phones (the
  * real app UI, a fake photo library): the terms, the "New game" step with a preset and the settings "?", joining by code, a
  * phone going offline (its red pill, removed by a guest, who cannot block), the host removing
  * a player (told so, the code kept, back in with it) and then blocking them (told so, refused
@@ -40,7 +41,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { CLOSE, STATUS } from '../../web/shared/api.js';
-import { ENVIRONMENTS, LIMITS, REACTIONS, STORES } from '../../web/shared/config.js';
+import { ENVIRONMENTS, LAUNCH_LOGO, LIMITS, REACTIONS, STORES } from '../../web/shared/config.js';
 import { RATING } from '../../web/js/review.js';
 import { addBots } from './bots.js';
 import { library, newPhone, skipOpening } from './fake-phone.js';
@@ -124,6 +125,42 @@ test('the opening: WHO SHOT IT ? on every start of the app, felt beat by beat, t
   await expect(site.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(opening(site)).toHaveCount(0);
   await expect(site.locator('#intro')).toBeEmpty();
+});
+
+test('the opening starts as the launch screen\'s logo in the middle of the screen, even when the screen changes before it opens', async ({ browser }) => {
+  // The logo's pieces come late, so the story waits on its first frame (`loaded` in
+  // web/js/intro.js) while the phone's launch screen is still up.
+  const phone = await newPhone(browser, undefined, { viewport: { width: 390, height: 780 } });
+  await phone.route('**/icons/icon.svg', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.continue();
+  });
+  await phone.goto('/', { waitUntil: 'domcontentloaded' });
+  const logo = () => phone.evaluate(() => {
+    const corners = [...document.querySelectorAll('[data-cell="corner"]')].map((el) => el.getBoundingClientRect());
+    const sticker = document.querySelector('[data-cell="logo-sticker"]').getBoundingClientRect();
+    return {
+      left: Math.min(...corners.map((c) => c.left)), right: Math.max(...corners.map((c) => c.right)),
+      top: Math.min(...corners.map((c) => c.top)), bottom: Math.max(...corners.map((c) => c.bottom)),
+      quarters: corners.map((c) => [c.width, c.height]), sticker: [sticker.left, sticker.top, sticker.width],
+      width: innerWidth, height: innerHeight, launched: window.launched,
+    };
+  });
+  const near = (actual, expected) => expect(Math.abs(actual - expected), `${actual} is ${expected}`).toBeLessThan(0.6);
+  // The four corners (each a quarter of the logo) and its "?" make up the logo, LAUNCH_LOGO
+  // wide in the middle of the screen; when the screen grows under it (Android's web view
+  // taking the whole screen), it stays in the middle.
+  for (const grown of [null, { width: 390, height: 844 }]) {
+    if (grown) await phone.setViewportSize(grown);
+    const seen = await logo();
+    expect(seen.launched).toBe(0);
+    const [x, y] = [(seen.width - LAUNCH_LOGO) / 2, (seen.height - LAUNCH_LOGO) / 2];
+    for (const [actual, expected] of [[seen.left, x], [seen.right, x + LAUNCH_LOGO], [seen.top, y], [seen.bottom, y + LAUNCH_LOGO], ...seen.sticker.map((v, i) => [v, [x, y, LAUNCH_LOGO][i]])]) near(actual, expected);
+    for (const side of seen.quarters.flat()) near(side, LAUNCH_LOGO / 2);
+  }
+  // Then the launch screen gives way to it, and the name stands.
+  await expect.poll(() => phone.evaluate(() => window.launched)).toBe(1);
+  await expect(phone.getByRole('button', { name: 'Who Shot It?' }).getByText('Shot', { exact: true })).toBeVisible();
 });
 
 test('friends play a full game and start another one', async ({ browser }) => {

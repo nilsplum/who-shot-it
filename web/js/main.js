@@ -457,9 +457,10 @@ function syncQuiet() {
  * The opening (`intro.js`), once per start of the app: the page loads on a cold start only
  * (coming back from the background keeps it), so nothing more is needed to play it once.
  * Painted over everything in its final state (`views/overlays.js` `introScreen`), its story
- * held on its first frame in the same task; once that frame is loaded the phone's launch
- * screen gives way to it (`phone.hideLaunchScreen`) and the story plays, then it fades and is
- * gone, and the app starts its work (`closeIntro`, `startApp`). The start screen is painted
+ * held on its first frame in the same task; once that frame is loaded and drawn the phone's
+ * launch screen gives way to it (`phone.hideLaunchScreen`), and once the page draws evenly the
+ * story plays, then it fades and is gone, and the app starts its work (`closeIntro`,
+ * `startApp`). The start screen is painted
  * underneath from the first moment, so the end of the opening uncovers it. With Reduce Motion
  * its final frame stays a moment, without movement or vibration.
  */

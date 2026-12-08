@@ -227,6 +227,11 @@ describe('values restated outside the config', () => {
     ]);
   });
 
+  test('Android\'s system bars expect the page\'s viewport-fit from the start, so its web view never changes size under the opening', () => {
+    const fit = indexHtml.match(/<meta name="viewport" content="[^"]*viewport-fit=(\w+)/)[1];
+    expect(JSON.parse(capacitorConfig).plugins.SystemBars.initialViewportFitValueHint).toBe(fit);
+  });
+
   test('the legal page: its date is the terms version, its age the minimum age', () => {
     const date = new Date(`${LEGAL.version}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
     expect(legalHtml).toContain(`Last updated: ${date}`);
