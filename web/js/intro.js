@@ -4,9 +4,9 @@
  * screen while its "?" pops away, the shutter clicks (a white flash and a light tap), WHO, SHOT
  * and IT are stamped in one after the other (a light tap each), and the "?" sticker drops in
  * after IT with a heavy thud that shakes the words while the corners snap onto them, like a
- * camera locking its focus. Then the whole name stands for a good second, slowly coming
- * closer. Yellow on the near-black, about three seconds, so every player sees what happens
- * and the name sticks.
+ * camera locking its focus. Then the whole name stands for about a second and a half, slowly
+ * coming closer. Yellow on the near-black, about four seconds, so every player sees what
+ * happens and the name sticks.
  *
  * Mechanisms: `main.js` paints the opening in its final state into `#intro`
  * (`views/overlays.js` `introScreen`) once per start of the app (the page loads; coming back
@@ -44,9 +44,10 @@ import { EASE, wait } from './motion.js';
  * The story's beats, in ms from the moment it moves: the logo's "?" popping away while the
  * corners spread, the shutter's click as they arrive, the three words a beat apart, the "?"
  * falling (from `drop`, landing `fall` later and settling), and the end, the name having
- * stood complete for a good second.
+ * stood complete for about a second and a half. The words come slowly enough that each is
+ * read before the next, and the whole name stays long enough to read it once more.
  */
-const STEPS = { away: 160, spread: 560, click: 560, words: [720, 1020, 1320], drop: 1640, fall: 260, settle: 170, end: 2980 };
+const STEPS = { away: 160, spread: 560, click: 560, words: [720, 1170, 1620], drop: 1940, fall: 260, settle: 170, end: 3900 };
 /** How long the flash fades, a word's stamp takes, the shake and the corners' snap as the "?" lands (ms). */
 const FLASH_MS = 280;
 const STAMP_MS = 320;
